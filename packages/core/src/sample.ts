@@ -49,6 +49,13 @@ export function sampleProfile(today: string): Profile {
     projectName: 'Fotobeleg',
     storesPersonalData: true,
     startedOn: addDays(today, -40),
+    situation: 'employed',
+    employerInformed: false,
+    university: 'graduate',
+    universityName: 'tum',
+    euCitizen: true,
+    activity: 'trade',
+    customers: 'both',
   };
 }
 

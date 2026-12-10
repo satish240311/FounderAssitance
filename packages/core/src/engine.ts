@@ -42,6 +42,14 @@ export function buildFacts(profile: Profile, nameCheck: NameCheck | null, module
     projectName: profile.projectName,
     storesPersonalData: profile.storesPersonalData,
     trademarkConflict: marks.some((r) => r.status === 'warn' || r.status === 'conflict'),
+    // Second onboarding round: missing (not asked yet) and "Not sure" are both null.
+    situation: profile.situation ?? null,
+    employerInformed: profile.employerInformed ?? null,
+    university: profile.university ?? null,
+    universityName: profile.universityName ?? null,
+    euCitizen: profile.euCitizen ?? null,
+    activity: profile.activity ?? null,
+    customers: profile.customers ?? null,
   };
 }
 
@@ -59,6 +67,13 @@ export const PROFILE_FACT_NAMES = [
   'projectName',
   'storesPersonalData',
   'trademarkConflict',
+  'situation',
+  'employerInformed',
+  'university',
+  'universityName',
+  'euCitizen',
+  'activity',
+  'customers',
 ];
 export const FACT_NAMES: string[] = [...PROFILE_FACT_NAMES, ...MODULE_FACT_NAMES];
 

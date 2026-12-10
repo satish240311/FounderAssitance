@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, relativeLabel } from './dates';
-import { buildFacts, planFor, urgency } from './engine';
+import { applies, buildFacts, planFor, urgency } from './engine';
 import { sampleNameCheck, sampleProfile, samplePublishedRules } from './sample';
 import type { ModuleFacts, NameCheck, Profile, Progress } from './types';
 
@@ -13,6 +13,41 @@ const progress: Record<string, Progress> = {
 };
 const plan = (p: Partial<Profile> = {}, prog = progress, nc: NameCheck | null = nameCheck) =>
   planFor({ profile: { ...sampleProfile(TODAY), ...p }, rules, progress: prog, nameCheck: nc }, TODAY);
+
+describe('second-round onboarding facts', () => {
+  const asked = buildFacts(sampleProfile(TODAY), null);
+  // A profile saved before these questions existed.
+  const {
+    situation: _s, employerInformed: _e, university: _u, universityName: _n, euCitizen: _c, activity: _a, customers: _b,
+    ...older
+  } = sampleProfile(TODAY);
+  const notAsked = buildFacts(older, null);
+
+  it('exposes the answers as facts', () => {
+    expect(asked).toMatchObject({
+      situation: 'employed',
+      employerInformed: false,
+      university: 'graduate',
+      universityName: 'tum',
+      euCitizen: true,
+      activity: 'trade',
+      customers: 'both',
+    });
+  });
+
+  it('treats questions not asked yet as null', () => {
+    for (const f of ['situation', 'employerInformed', 'university', 'universityName', 'euCitizen', 'activity', 'customers']) {
+      expect(notAsked[f]).toBeNull();
+    }
+  });
+
+  it('never applies an eq rule on a missing or "Not sure" answer', () => {
+    const rule = { when: [{ fact: 'euCitizen', op: 'eq' as const, value: false }] };
+    expect(applies(rule, buildFacts({ ...sampleProfile(TODAY), euCitizen: false }, null))).toBe(true);
+    expect(applies(rule, buildFacts({ ...sampleProfile(TODAY), euCitizen: null }, null))).toBe(false);
+    expect(applies(rule, notAsked)).toBe(false);
+  });
+});
 
 describe('planFor with the mockup founder', () => {
   const result = plan();

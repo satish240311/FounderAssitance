@@ -1,0 +1,4 @@
+{
+  "description": "Questions asked in the demo, in the order of content/questions.json. Each triggers founder todos and expert tasks, and together they reach every expert field, two cross rules (CR3, CR5) and the Idea to Validate gate. Make the list empty to ask every question.",
+  "questions": ["A2", "A9", "B3", "B7", "B9"]
+}

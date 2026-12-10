@@ -11,7 +11,7 @@ export const company: ModuleDef = {
   id: 'company',
   path: '/company',
   label: 'Company',
-  track: 'Company',
+  stages: ['found_company', 'go_live'],
   title: 'Company and paperwork',
   text: 'Founding, registrations, tax and deadlines, in the right order.',
   Page,

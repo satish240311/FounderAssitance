@@ -1,10 +1,8 @@
-import { auth } from '../lib';
-import { formatShortDay, type Plan } from '@fast-start/core';
-import { signOut } from 'firebase/auth';
-import type { ReactNode } from 'react';
+import type { Plan } from '@fast-start/core';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { MODULES } from '../modules';
-import { useFounder } from './data';
+import { displayName, useFounder } from './data';
 import './journey.css';
 
 // Module menu items come from the module registry (src/modules), so modules don't edit this file.
@@ -13,7 +11,6 @@ const menu = (): [string, string][] => [
   ['/', 'Home'],
   ['/roadmap', 'Roadmap'],
   ...MODULES.map((m): [string, string] => [m.path, m.label]),
-  ['/experts', 'Experts'],
 ];
 
 function initials(name: string) {
@@ -26,26 +23,20 @@ function initials(name: string) {
 }
 
 export function Header({ children }: { children?: ReactNode }) {
-  const { profile, user, isStaff } = useFounder();
+  const { user, isStaff } = useFounder();
   return (
     <header className="top">
       <div className="bar">
-        <Link className="brand" to="/">Fast Start</Link>
+        <Link className="brand" to="/">Founders Journey</Link>
         <nav className="menu" aria-label="Main">
           {menu().map(([to, label]) => (
             <NavLink key={to} to={to} end>{label}</NavLink>
           ))}
           {isStaff && <NavLink to="/review">Review</NavLink>}
         </nav>
-        <button
-          className="me"
-          type="button"
-          title={`Signed in as ${user.email}. Click to sign out.`}
-          aria-label="Sign out"
-          onClick={() => confirm('Sign out?') && signOut(auth)}
-        >
-          {initials(profile?.name || user.email || '?')}
-        </button>
+        <Link className="me" to="/settings" title={`Signed in as ${user.email}`} aria-label="Settings">
+          {initials(displayName(user))}
+        </Link>
       </div>
       {children}
     </header>
@@ -66,18 +57,13 @@ export function PageTitle({ title, lead }: { title: string; lead?: string }) {
 export function RouteLine({ plan }: { plan: Plan }) {
   return (
     <div className="route" role="list" aria-label="Your route">
-      <div className="fill" style={{ width: `${plan.routeProgress * 80}%` }} />
+      {/* --p: share of the route travelled. The CSS draws it across, or down when the route stands upright. */}
+      <div className="fill" style={{ '--p': plan.routeProgress } as CSSProperties} />
       {plan.stages.map((s, i) => (
         <div key={s.id} role="listitem" className={`st ${s.state === 'next' ? '' : s.state}`} aria-current={s.state === 'on' ? 'step' : undefined}>
           <i>{i + 1}</i>
           <span>{s.label}</span>
-          <small>
-            {s.state === 'done'
-              ? s.lastDoneOn ? `done ${formatShortDay(s.lastDoneOn)}` : 'done'
-              : s.state === 'on'
-                ? `${s.done} of ${s.total} steps`
-                : s.hint}
-          </small>
+          <small>{s.state === 'done' ? 'done' : s.state === 'on' && s.total ? `${s.total - s.done} steps left` : s.hint}</small>
         </div>
       ))}
     </div>

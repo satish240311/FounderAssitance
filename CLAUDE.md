@@ -1,6 +1,6 @@
-# Fast Start
+# Founders Journey
 
-Fast Start guides first-time founders in Munich from an idea to a running company. Founders answer a few onboarding questions. The app then tells them what is due, when, and why, based on rules that practitioners write and approve: lawyers, tax advisors, angel investors, data privacy experts and tech leads. Founders never have to know what comes next. That is our job.
+Founders Journey guides first-time founders in Munich from an idea to a running company. Founders answer a few onboarding questions. The app then tells them what is due, when, and why, based on rules that practitioners write and approve: lawyers, tax advisors, angel investors, data privacy experts and tech leads. Founders never have to know what comes next. That is our job.
 
 The promise that sets us apart: **everything a founder sees was checked by a human expert in that field.** Protect it in every change.
 
@@ -75,9 +75,9 @@ Avoid:
 
 ## Product rules for code changes
 
-- **Founders only see approved content.** Founder screens read rules from `publishedRules` only. Only the `reviewRule` Cloud Function writes there, after checking the expert's field, that they didn't make the last change (four-eyes) and the revision they saw. Don't add another path that publishes.
-- **The plan is computed, not stored.** `planFor()` in `packages/core/src/engine.ts` derives everything from the profile, published rules, progress and the name check. Store facts once (the profile, `doneOn`); derive counts, dates and status.
-- **New behaviour belongs in rules, not code.** Before adding founder-facing logic in a component, check whether it's a rule (a condition, a due date, an `after`) that an expert should own.
+- **One source of content.** Founder todos, expert actions and the onboarding questions come only from `content/questions.json`. Changes to it go through a pull request that an expert in the affected field reviews. Don't add another source of founder-facing guidance, and don't hard-code content in components.
+- **The plan is computed, not stored.** `planFor()` in `packages/core/src/engine.ts` derives everything from the founder's answers and progress. Store facts once (the answers with their dates, `doneOn`); derive todos, dates, stage and status. Expert tasks are the exception, because experts work on them: only the `syncExpertTasks` function creates or withdraws them.
+- **New behaviour belongs in the questions, not code.** Before adding founder-facing logic in a component, check whether it's an answer, a todo, a cross rule or a gate in `content/questions.json` that an expert should own.
 - **Keep it simple.** One web app, one Firebase project, few dependencies. Prefer plain CSS and small components over new libraries.
 - **EU data.** Functions run in `europe-west3`. Don't add services that move founder data outside the EU without discussing it.
 
@@ -88,16 +88,16 @@ The code is split into three areas, each owned by one team (see `docs/team-plan.
 ```
 apps/web/src/journey   A: onboarding, home, plan, roadmap, sign-in, header (+ journey.css)
 apps/web/src/review    B: the review section at /review (+ review.css)
-apps/web/src/modules   C: one folder per module, registered in modules/index.ts (routes, menu, tiles)
+apps/web/src/modules   C: one folder per module, registered in modules/index.ts (routes, menu)
 apps/web/src/styles    Shared basics (base.css). apps/web/src/lib: Firebase setup and live-data hooks.
-packages/core          Pure TypeScript: engine.ts, types split into profile.ts (A), rules.ts (B), modules.ts (C).
-content/rules          Rule content as JSON, one file per track. Checked by npm test.
-functions/src          One file per area: reminders.ts (A), reviewRule.ts (B), nameCheck.ts (C).
+packages/core          Pure TypeScript: engine.ts and profile.ts (A), questions.ts and experts.ts (B).
+content/questions.json Questions, todos, expert actions, cross rules, stage gate. Checked by npm test.
+functions/src          One file per area: reminders.ts (A), expertTasks.ts (B).
 firestore.rules        Access rules with a block per area. Change together with tests/rules.
 scripts/seed/          Demo data per area; scripts/seed.ts runs them.
 ```
 
-Modules feed the plan through facts (`users/{uid}/facts/{module}`, read by rules as `module.name`), not by changing the engine.
+Module pages show the founder's todos for their stages (`stages` in each module's definition).
 
 ## Commands
 
@@ -110,4 +110,4 @@ npm run typecheck
 npm run build
 ```
 
-Before calling a change done: `npm run typecheck`, `npm test`, and `npm run test:rules` when `firestore.rules` or data shapes change. For UI changes, check the screen in the browser with the demo founder; the sign-in page has buttons that fill in the demo accounts.
+Before calling a change done: `npm run typecheck`, `npm test`, and `npm run test:rules` when `firestore.rules` or data shapes change. For UI changes, check the screen in the browser with the demo founder (jb@demo.test, password demo-password-1). The sign-in page has a link that signs in as Lisa Lawyer, a demo expert.

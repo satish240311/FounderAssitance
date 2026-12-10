@@ -1,120 +1,136 @@
-import { describe, expect, it } from 'vitest';
-import { addDays, relativeLabel } from './dates';
-import { buildFacts, planFor, urgency } from './engine';
-import { sampleNameCheck, sampleProfile, samplePublishedRules } from './sample';
-import type { ModuleFacts, NameCheck, Profile, Progress } from './types';
+import { describe, expect, it, vi } from 'vitest';
+
+// These tests cover the full question set; demo.test.ts covers the demo selection.
+vi.mock('../../../content/demo.json', () => ({ default: { questions: [] } }));
+import { planFor, urgency } from './engine';
+import { isVisible, question, triggered, visibleQuestions } from './questions';
+import { sampleProfile } from './sample';
+import type { Answers, Profile, Progress } from './types';
 
 const TODAY = '2026-12-10';
-const rules = samplePublishedRules(TODAY);
-const nameCheck = sampleNameCheck('Fotobeleg', `${TODAY}T09:00:00Z`);
-const progress: Record<string, Progress> = {
-  'problem-statement': { doneOn: '2026-11-14' },
-  'angel-intro-call': { doneOn: '2026-12-08' },
+const base = sampleProfile(TODAY);
+const plan = (answers: Partial<Answers> = {}, progress: Record<string, Progress> = {}) => {
+  const merged = { ...base.answers, ...answers } as Answers;
+  for (const [k, v] of Object.entries(answers)) if (v === undefined) delete merged[k];
+  const profile: Profile = { ...base, answers: merged };
+  return planFor({ profile, progress }, TODAY);
 };
-const plan = (p: Partial<Profile> = {}, prog = progress, nc: NameCheck | null = nameCheck) =>
-  planFor({ profile: { ...sampleProfile(TODAY), ...p }, rules, progress: prog, nameCheck: nc }, TODAY);
 
-describe('planFor with the mockup founder', () => {
+describe('which questions are asked', () => {
+  it('shows follow-ups only once their trigger is answered', () => {
+    expect(isVisible(question('B3a')!, {})).toBe(false);
+    expect(isVisible(question('B3a')!, { B3: 'only_idea' })).toBe(false);
+    expect(isVisible(question('B3a')!, { B3: 'prototype' })).toBe(true);
+  });
+
+  it('reveals a question through show_questions as well as show_if', () => {
+    expect(isVisible(question('B8')!, { B2: ['software_saas'] })).toBe(false);
+    expect(isVisible(question('B8')!, { B2: ['retail'] })).toBe(true);
+    expect(isVisible(question('B8')!, { B2: ['software_saas'], B7: ['hardware'] })).toBe(true);
+  });
+
+  it('supports any/all groups', () => {
+    expect(isVisible(question('B4a')!, { B4: ['domain'] })).toBe(false);
+    expect(isVisible(question('B4a')!, { B4: ['domain'], B3: 'first_paying' })).toBe(true);
+    expect(isVisible(question('B4a')!, { B4: ['invoices_issued'] })).toBe(true);
+  });
+
+  it('asks the sample founder no product-category questions', () => {
+    const shown = visibleQuestions(base.answers).map((q) => q.id);
+    expect(shown).not.toContain('B8');
+    expect(shown).toContain('B7a');
+  });
+});
+
+describe('planFor with the sample founder', () => {
   const result = plan();
+  const ids = result.items.map((i) => i.id);
 
-  it('lists open items by due date, then done ones', () => {
-    expect(result.items.map((i) => [i.id, i.dueOn, i.urgency])).toEqual([
-      ['problem-interviews', '2026-12-12', 'urgent'],
-      ['legal-form', '2026-12-15', 'soon'],
-      ['trademark-lawyer', '2026-12-17', 'soon'],
-      ['invest-check', '2026-12-31', 'soon'],
-      ['gdpr-record', '2027-01-09', 'ok'],
-      ['angel-intro-call', '2026-12-10', 'done'],
-      ['problem-statement', '2026-11-14', 'done'],
-    ]);
+  it('turns answers into founder todos, each once', () => {
+    expect(ids).toContain('T-CHECK-EMPLOYMENT-CONTRACT');
+    expect(ids).toContain('T-PROBLEM-STATEMENT'); // todos_always
+    expect(ids).toContain('T-AI-LEGAL-BASIS'); // cross rule CR1: AI and personal data
+    expect(ids).toContain('T-BRIDGE-FUNDING-GAP'); // cross rule CR8: short runway, big need
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('fills in templates from the profile', () => {
-    expect(result.items.find((i) => i.id === 'trademark-lawyer')?.title).toBe(
-      'Answer the lawyer about the trade mark "Fotobeleg"',
+  it('keeps every source of a todo that several answers ask for', () => {
+    const lists = plan({ B1d: ['unknown'], B10: 'none' }).items.find((i) => i.id === 'T-LIST-ALTERNATIVES')!;
+    expect(lists.sources.map((s) => s.id)).toEqual(['B1d', 'B10']);
+  });
+
+  it('dates each todo from the day its answer was given', () => {
+    const contract = result.items.find((i) => i.id === 'T-CHECK-EMPLOYMENT-CONTRACT')!;
+    expect(contract.dueOn).toBe('2026-12-12'); // answered 5 Dec + 7 days
+    expect(contract.urgency).toBe('urgent');
+  });
+
+  it('lists open items by due date, blocking first on the same day', () => {
+    const open = result.items.filter((i) => !i.doneOn);
+    const dues = open.map((i) => i.dueOn);
+    expect(dues).toEqual([...dues].sort());
+    const firstDay = open.filter((i) => i.dueOn === open[0]!.dueOn);
+    expect(firstDay.map((i) => i.blocking)).toEqual([...firstDay.map((i) => i.blocking)].sort().reverse());
+  });
+
+  it('starts at the idea stage, with the gate to Validate', () => {
+    expect(result.stage).toBe('idea');
+    expect(result.gate?.to).toBe('validate');
+    expect(result.gate?.todos.map((t) => t.id)).toEqual(
+      expect.arrayContaining(['T-PROBLEM-STATEMENT', 'T-HYPOTHESIS-SHEET', 'T-SCHEDULE-INTERVIEWS', 'T-AI-LEGAL-BASIS']),
     );
+    expect(result.items.find((i) => i.id === 'T-AI-LEGAL-BASIS')?.gate).toBe(true);
   });
 
-  it('counts what matters this week', () => {
-    expect(result.openCount).toBe(5);
-    expect(result.dueThisWeek).toBe(3);
-    expect(result.day).toBe(41);
-    expect(result.reviewedShare).toBe(1);
+  it('moves to Validate once the gate is met', () => {
+    const progress = Object.fromEntries(result.gate!.todos.map((t) => [t.id, { doneOn: TODAY }]));
+    const after = plan({}, progress);
+    expect(after.stage).toBe('validate');
+    expect(after.gate).toBeNull();
+    expect(after.stages.map((s) => s.state)).toEqual(['done', 'on', 'next', 'next', 'next']);
   });
 
-  it('keeps post-founding steps under "later" with relative labels', () => {
-    expect(result.later.map((l) => [l.id, l.label])).toEqual([
-      ['trade-registration', 'Week 1'],
-      ['tax-questionnaire', 'Month 1'],
-      ['bank-account', 'Month 1'],
-      ['start-zuschuss', 'Month 2'],
-      ['band-one-pager', 'Month 3'],
+  it('holds the gate while a required question is unanswered', () => {
+    const progress = Object.fromEntries(result.gate!.todos.map((t) => [t.id, { doneOn: TODAY }]));
+    const after = plan({ B10: undefined }, progress);
+    expect(after.stage).toBe('idea');
+    expect(after.gate?.questions.find((q) => q.id === 'B10')?.answered).toBe(false);
+  });
+
+  it('takes the stage from the answers, lowered when there is no proof', () => {
+    expect(plan({ B3: 'talked_to_customers', B3a: 'documented' }).stage).toBe('validate');
+    expect(plan({ B3: 'first_paying', B3a: 'none' }).stage).toBe('validate');
+  });
+
+  it('names the experts involved', () => {
+    expect(result.experts).toEqual(expect.arrayContaining(['legal', 'data', 'investor', 'former_founder']));
+  });
+});
+
+describe('expert actions', () => {
+  it('one per triggering answer, with a stable key', () => {
+    const { actions } = triggered({ A2: ['employer_overlap'] }, {}, TODAY);
+    expect(actions.map((a) => [a.key, a.def.expert, a.def.trigger_mode])).toEqual([
+      ['A2.employer_overlap.legal.0', 'legal', 'hard'],
     ]);
   });
 
-  it('puts the founder at the Validate station', () => {
-    expect(result.stages.map((s) => s.state)).toEqual(['done', 'on', 'next', 'next', 'next']);
-    expect(result.stages[0]?.lastDoneOn).toBe('2026-11-14');
-    expect(result.routeProgress).toBe(0.25);
+  it('includes cross rules', () => {
+    const { actions } = triggered({ A2: ['employer_overlap'], A9: 'startup_investors' }, {}, TODAY);
+    expect(actions.map((a) => a.key)).toContain('CR5.legal.0');
+  });
+
+  it('ignores answers to questions that are no longer shown', () => {
+    const { actions } = triggered({ B3: 'only_idea', B3a: 'none' }, {}, TODAY);
+    expect(actions.map((a) => a.key)).not.toContain('B3a.none.former_founder.0');
   });
 });
 
-describe('planFor reacts to the profile', () => {
-  it('drops the legal-form decision and dates post-founding steps once founded', () => {
-    const r = plan({ company: 'gmbh', foundedOn: '2026-12-01' });
-    expect(r.items.some((i) => i.id === 'legal-form')).toBe(false);
-    expect(r.later).toEqual([]);
-    expect(r.items.find((i) => i.id === 'trade-registration')?.dueOn).toBe('2026-12-08');
-  });
-
-  it('drops angel steps for founders who already have angels', () => {
-    const ids = plan({ funding: 'angels' }).items.map((i) => i.id);
-    expect(ids).not.toContain('invest-check');
-    expect(ids).not.toContain('angel-intro-call');
-  });
-
-  it('asks for the lawyer only when the name check found something', () => {
-    expect(plan({}, progress, null).items.map((i) => i.id)).not.toContain('trademark-lawyer');
-  });
-
-  it('keeps a step hidden until the step before it is done', () => {
-    expect(plan({}, {}).items.map((i) => i.id)).not.toContain('problem-interviews');
-  });
-
-  it('reports rules whose review is overdue', () => {
-    const stale = rules.map((r) => (r.id === 'legal-form' ? { ...r, review: { ...r.review, nextReviewOn: addDays(TODAY, -1) } } : r));
-    const r = planFor({ profile: sampleProfile(TODAY), rules: stale, progress, nameCheck }, TODAY);
-    expect(r.reviewedShare).toBeCloseTo(11 / 12);
-  });
-});
-
-describe('module facts', () => {
-  const gate = { ...rules.find((r) => r.id === 'legal-form')!, id: 'gate', when: [{ fact: 'idea.interviewsLogged', op: 'gte' as const, value: 10 }] };
-  const ids = (moduleFacts: ModuleFacts) =>
-    planFor({ profile: sampleProfile(TODAY), rules: [gate], progress: {}, moduleFacts }, TODAY).items.map((i) => i.id);
-
-  it('feed rules under the module name', () => {
-    expect(ids({ idea: { interviewsLogged: 10 } })).toEqual(['gate']);
-    expect(ids({ idea: { interviewsLogged: 6 } })).toEqual([]);
-    expect(ids({})).toEqual([]);
-  });
-
-  it('cannot shadow profile facts', () => {
-    expect(buildFacts(sampleProfile(TODAY), null, { company: { x: 1 } }).company).toBe('none');
-  });
-});
-
-describe('date helpers', () => {
-  it('rates urgency by days left', () => {
+describe('urgency', () => {
+  it('is honest about time left', () => {
     expect(urgency('2026-12-09', TODAY)).toBe('overdue');
     expect(urgency('2026-12-13', TODAY)).toBe('urgent');
     expect(urgency('2026-12-31', TODAY)).toBe('soon');
-    expect(urgency('2027-01-01', TODAY)).toBe('ok');
-  });
-
-  it('labels relative timing', () => {
-    expect([1, 7, 8, 21, 22, 30, 31, 90].map(relativeLabel)).toEqual([
-      'Week 1', 'Week 1', 'Week 2', 'Week 3', 'Month 1', 'Month 1', 'Month 2', 'Month 3',
-    ]);
+    expect(urgency('2027-01-09', TODAY)).toBe('ok');
   });
 });

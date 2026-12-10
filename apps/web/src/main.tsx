@@ -1,3 +1,5 @@
+// Shared basics first, so each area's stylesheet can override them.
+import './styles/base.css';
 import type { StaffMember } from '@fast-start/core';
 import type { User } from 'firebase/auth';
 import { StrictMode } from 'react';
@@ -6,12 +8,12 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { FounderProvider, useFounder } from './journey/data';
 import { Home } from './journey/Home';
 import { Onboarding } from './journey/Onboarding';
-import { Experts, Roadmap } from './journey/Roadmap';
+import { Roadmap } from './journey/Roadmap';
+import { Settings } from './journey/Settings';
 import { SignIn } from './journey/SignIn';
 import { useDoc, useUser } from './lib';
 import { MODULES } from './modules';
 import { Review } from './review/Review';
-import './styles/base.css';
 
 // One app for everyone. Founders see their plan; review team members (staff/{uid} exists)
 // also get the review section at /review. Security rules enforce the split, not this file.
@@ -59,7 +61,7 @@ function Founder() {
       {MODULES.map((m) => (
         <Route key={m.id} path={m.path} element={<m.Page />} />
       ))}
-      <Route path="/experts" element={<Experts />} />
+      <Route path="/settings" element={<Settings />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

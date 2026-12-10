@@ -1,11 +1,11 @@
-# Fast Start
+# Founders Journey
 
-Guides early-stage founders in Munich from idea to running company. The app tells founders what is due, based on rules that practitioners (lawyers, tax advisors, angel investors, data privacy experts, tech leads) write and approve. Founders only ever see approved rules.
+Guides early-stage founders in Munich from idea to running company. Founders answer the onboarding questions in [content/questions.json](content/questions.json); their answers decide what they have to do (founder todos) and which experts look at their case (expert tasks). Everything founders see comes from that one file.
 
 One web app (`apps/web`) for everyone, with one sign-in:
 
-- **Founders** see onboarding, their plan, the checklist and the name check.
-- **The review team** (experts and admins) also get a **Review** menu item: the `/review` section, where they write rules, review them and re-review them on schedule. It has its own denser look. Who is on the team is stored in `staff/{uid}`, and the security rules enforce what each person can do.
+- **Founders** see onboarding, their plan, their todos and the experts on their case.
+- **The review team** (experts and admins) also get a **Review** menu item: the `/review` section, an inbox of the tasks founders' answers created for their field. It has its own denser look. Who is on the team is stored in `staff/{uid}`, and the security rules enforce what each person can do.
 
 ## Getting started
 
@@ -17,7 +17,7 @@ npm run dev     # emulators + functions watcher + the app
 npm run seed    # in a second terminal: reset the emulators to demo data
 ```
 
-- App: http://localhost:5173. The sign-in page has links that fill in the demo founder or a demo review team member.
+- App: http://localhost:5173. The sign-in page has a link that signs in as Lisa Lawyer, a demo expert. The other demo accounts are in `packages/core/src/sample.ts` (password `demo-password-1`), for example the founder `jb@demo.test`.
 - Emulator UI (data, users, function logs): http://localhost:4000
 
 No real Firebase project is needed for local work: the project id `demo-fast-start` makes the emulators run offline. Data is saved to `.emulator-data/` when the emulators stop.
@@ -42,45 +42,41 @@ The code is split into three areas so teams can work in parallel; see [docs/team
 ```
 apps/web/src/journey   Founder journey: onboarding, home, plan, roadmap, sign-in.
 apps/web/src/review    Review section for experts and admins (/review).
-apps/web/src/modules   Module tools (Idea lab, Funding, Company, name check), registered in modules/index.ts.
+apps/web/src/modules   Module pages (Idea lab, Funding, Company), registered in modules/index.ts.
 apps/web/src/styles    Shared styles. apps/web/src/lib: Firebase setup and live-data hooks.
-packages/core          Types, the rules engine, sample data. No Firebase, no React.
-content/rules          Rule content as JSON, one file per track.
-functions/src          reminders.ts, reviewRule.ts, nameCheck.ts.
+packages/core          Types, reading questions.json, the plan engine, sample data. No Firebase, no React.
+content/questions.json The questions, and the todos and expert actions each answer triggers.
+functions/src          reminders.ts, expertTasks.ts.
 firestore.rules        Who may read and write what. Tested in tests/rules.
 scripts/seed           Demo data for the emulators, one file per area.
 ```
 
 ## How it works
 
-**The plan is computed, not stored.** `planFor()` in `packages/core/src/engine.ts` takes the founder's profile, the published rules, what they have marked done and the latest name check, and returns everything the home screen shows: due items, the route, counts, "coming up". The same function runs in the browser and in the daily reminder job, so they always agree.
+**One source of content.** [content/questions.json](content/questions.json) holds the onboarding questions, and for each answer the founder todos and expert actions it triggers, plus cross rules that combine answers and the gate from the Idea to the Validate stage. There is no rule editor: change the file in a pull request. `npm test` checks it (ids, references, operators, that a todo id always means the same todo). `packages/core/src/questions.ts` reads it; it holds no content itself.
 
-**A rule** says what to do, why, for whom (`when`: conditions on facts such as `company is none` or `idea.interviewsLogged at least 10`), after what (`after`: other rules), when it's due (fixed date, N days after start, or N days after founding), and which field of expert must review it. Titles can use `{projectName}` and `{city}`.
+**Demo selection.** [content/demo.json](content/demo.json) lists the questions the app asks (currently 5, chosen so every expert field, two cross rules and the stage gate come up). Questions left out never show and trigger nothing. An empty list asks all of them.
 
-**Review flow** (the trust promise):
+**Onboarding** asks one question per screen, in file order. A question with `show_if` appears when its condition holds or when a chosen answer lists it in `show_questions`. Answers to questions that are no longer shown are dropped. Each answer is stored with the day it was given.
 
-1. An expert writes or changes a rule in the review section (`rules/{id}`). Any expert may edit any rule. Every save bumps `revision`.
-2. They send it for review.
-3. Another expert in the rule's field approves or requests changes. This runs in the `reviewRule` function, which checks that the expert has that field, did not make the last change, and approves the exact revision they saw.
-4. Approval copies the rule to `publishedRules/{id}` with the reviewer's name and the next review date, and appends to the `reviews` log with the approved text.
-5. Rules due for re-review show up in the queue; founders see the share of their plan with a current review.
+**The plan is computed, not stored.** `planFor()` in `packages/core/src/engine.ts` takes the founder's answers and what they marked done, and returns everything the home screen shows: todos (one per id, with every answer that asked for it), each due `due_in_days` after the answer behind it, the stage (from "Where do you stand today?", lowered when there's no proof) and what is left to pass the stage gate. The same function runs in the browser, in the review section and in the daily reminder job.
+
+**Expert tasks.** Every expert action an answer triggers becomes one task for that field (`expertTasks/{founderUid}_{key}`), with the founder's name and email and the question and answer behind it. The `syncExpertTasks` function keeps them in step whenever a founder's answers change: new actions add tasks, open tasks the answers no longer trigger are withdrawn, and finished tasks stay. Experts see their field's tasks in `/review`, open the founder's answers and todos, contact the founder by email, and mark the task done. Founders see which fields are looking at their case.
 
 ### Firestore
 
 | Path | Written by | Read by |
 |---|---|---|
-| `users/{uid}` `{ profile }` | the founder | the founder |
-| `users/{uid}/progress/{ruleId}` `{ doneOn }` | the founder | the founder |
-| `users/{uid}/nameChecks/latest` | `checkName` | the founder |
-| `users/{uid}/facts/{module}` (e.g. `{ interviewsLogged: 6 }`) | the founder, through a module | the founder; rules read it as `module.name` |
-| `publishedRules/{id}` | `reviewRule` | any signed-in user |
-| `rules/{id}` (working copies) | experts | staff |
-| `reviews/{auto}` (audit log) | `reviewRule` | staff |
+| `users/{uid}` `{ profile: { answers, answeredOn, startedOn } }` | the founder | the founder, experts |
+| `users/{uid}/progress/{todoId}` `{ doneOn }` | the founder | the founder, experts |
+| `expertTasks/{founderUid}_{key}` | `syncExpertTasks`; experts in that field set `status` | staff; the founder it is about |
 | `staff/{uid}` `{ roles, expertise }` | admins (console for now) | staff |
 
 ## Not built yet
 
-- **Name check sources**: domains are checked live over RDAP; DPMA, EUIPO and the commercial register are placeholders (see `functions/src/nameCheck.ts` for options).
+- **Later stages**: questions.json only covers the Idea stage. Questions for Validate and later stages will add todos to the other module pages.
+- **Escalation levels**: the file's scoring (soft points, levels 0 to 3) isn't applied; every expert action is its own task. Hard triggers show their minimum level.
+- **Founder names**: tasks show the account name, or the email for founders who signed up themselves.
 - **Reminders** are computed every morning but only logged. Sending (e-mail via the Trigger Email extension, or push) is open.
 - **Module screens** (Idea lab, Funding, Company) list the founder's steps; their own tools (interview log, angel readiness score, grant finder) are to come.
 - **Sign-in** is email and password. Add Google or email links in Firebase Auth.

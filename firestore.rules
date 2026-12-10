@@ -3,9 +3,9 @@ rules_version = '2';
 // Who may read and write what. Tested in tests/rules (npm run test:rules).
 // Owned by area B. Each area has a marked block below; change your own block in a PR, with a test.
 //
-// Founders: their own users/{uid} tree, and read-only published rules.
-// Staff (staff/{uid} exists): rule drafts. Experts write drafts; nobody publishes from the client.
-// Publishing and review decisions happen only in the reviewRule Cloud Function.
+// Founders: their own users/{uid} tree (answers and progress), and the expert tasks about them.
+// Experts: read founders' answers and progress, and mark tasks in their own field done.
+// Expert tasks are created and withdrawn only by the syncExpertTasks Cloud Function.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,70 +15,44 @@ service cloud.firestore {
     function staffPath() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
     function isStaff() { return signedIn() && exists(staffPath()); }
     function hasRole(role) { return isStaff() && role in get(staffPath()).data.roles; }
+    function inMyField(field) { return hasRole('expert') && field in get(staffPath()).data.expertise; }
 
     // ---------- A: founder journey ----------
 
     match /users/{uid} {
-      allow read: if isMe(uid);
+      allow read: if isMe(uid) || hasRole('expert');
       allow write: if isMe(uid)
         && request.resource.data.keys().hasOnly(['profile', 'updatedAt'])
         && request.resource.data.profile is map
+        && request.resource.data.profile.keys().hasOnly(['answers', 'answeredOn', 'startedOn'])
+        && request.resource.data.profile.answers is map
+        && request.resource.data.profile.answeredOn is map
         && request.resource.data.profile.startedOn is string;
 
-      match /progress/{ruleId} {
-        allow read, delete: if isMe(uid);
+      match /progress/{todoId} {
+        allow read: if isMe(uid) || hasRole('expert');
+        allow delete: if isMe(uid);
         allow create, update: if isMe(uid)
           && request.resource.data.keys().hasOnly(['doneOn'])
           && request.resource.data.doneOn is string;
-      }
-
-      // ---------- C: modules ----------
-
-      // Written by the checkName function only.
-      match /nameChecks/{id} {
-        allow read: if isMe(uid);
-      }
-
-      // Facts a module reports about the founder, read by the rules engine as "<module>.<name>".
-      match /facts/{module} {
-        allow read, delete: if isMe(uid);
-        allow create, update: if isMe(uid) && request.resource.data.size() <= 50;
       }
     }
 
     // ---------- B: trust and content ----------
 
-    // Approved snapshots. Written by the reviewRule function only.
-    match /publishedRules/{ruleId} {
-      allow read: if signedIn();
-    }
-
     match /staff/{uid} {
       allow read: if isMe(uid) || isStaff();
     }
 
-    match /rules/{ruleId} {
-      function draftShape() {
-        return request.resource.data.keys().hasOnly(
-            ['content', 'status', 'authorUid', 'authorName', 'revision', 'publishedVersion', 'updatedAt'])
-          && request.resource.data.content is map
-          && request.resource.data.authorUid == request.auth.uid;
-      }
-      allow read: if isStaff();
-      allow create: if hasRole('expert') && draftShape()
-        && request.resource.data.status == 'draft'
-        && request.resource.data.revision == 1
-        && request.resource.data.publishedVersion == null;
-      // Every edit bumps the revision, so an approval always names the exact text it approves.
-      allow update: if hasRole('expert') && draftShape()
-        && request.resource.data.status in ['draft', 'in_review']
-        && request.resource.data.revision == resource.data.revision + 1
-        && request.resource.data.publishedVersion == resource.data.publishedVersion;
-    }
-
-    // Append-only audit log. Written by the reviewRule function only.
-    match /reviews/{id} {
-      allow read: if isStaff();
+    match /expertTasks/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.founderUid == request.auth.uid);
+      // An expert in the task's field marks it done or reopens it. Nothing else changes.
+      allow update: if inMyField(resource.data.expert)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneOn', 'doneBy', 'doneByName'])
+        && request.resource.data.status in ['open', 'done']
+        && (request.resource.data.status == 'open'
+          ? request.resource.data.doneBy == null
+          : request.resource.data.doneBy == request.auth.uid && request.resource.data.doneOn is string);
     }
   }
 }

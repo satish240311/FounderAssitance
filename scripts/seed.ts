@@ -1,4 +1,4 @@
-// Resets the local emulators to the demo data from the mockup: one founder, the review team, rules.
+// Resets the local emulators to the demo data: one founder with answers, and the review team.
 // Usage: npm run dev (in one terminal), then npm run seed. Only ever talks to the emulators.
 // Each area seeds its own data in scripts/seed/<area>.ts.
 
@@ -8,7 +8,6 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { makeContext } from './seed/context';
 import { seed as journey } from './seed/journey';
-import { seed as modules } from './seed/modules';
 import { seed as trust } from './seed/trust';
 
 const PROJECT = 'demo-fast-start';
@@ -31,11 +30,11 @@ async function main() {
   const ctx = makeContext(getFirestore(), getAuth());
   await trust(ctx);
   await journey(ctx);
-  await modules(ctx);
   await ctx.batch.commit();
   console.log('Seeded the emulators.');
   console.log('App http://localhost:5173');
   console.log(`  founder: ${SAMPLE_FOUNDER_EMAIL}`);
+  console.log('Expert tasks appear once the syncExpertTasks function has run (a few seconds).');
   console.log(`  review team (/review): ${Object.values(SAMPLE_STAFF).map((s) => s.email).join(', ')}`);
   console.log('Password for all: see SAMPLE_PASSWORD in packages/core/src/sample.ts');
 }

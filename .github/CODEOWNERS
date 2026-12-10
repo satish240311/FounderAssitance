@@ -19,15 +19,13 @@
 
 # B: trust and content
 # /apps/web/src/review/                <user-b-tech> <user-b-product>
-# /content/rules/                      <user-b-product> <user-b-tech>
-# /packages/core/src/rules.ts          <user-b-tech>
-# /functions/src/reviewRule.ts         <user-b-tech>
+# /content/questions.json              <user-b-product> <user-b-tech> <experts>
+# /packages/core/src/questions.ts      <user-b-tech>
+# /packages/core/src/experts.ts        <user-b-tech>
+# /functions/src/expertTasks.ts        <user-b-tech>
 # /firestore.rules                     <user-b-tech>
 # /tests/rules/                        <user-b-tech>
 # /scripts/seed/trust.ts               <user-b-tech>
 
 # C: modules
 # /apps/web/src/modules/               <user-c-tech> <user-c-product>
-# /packages/core/src/modules.ts        <user-c-tech>
-# /functions/src/nameCheck.ts          <user-c-tech>
-# /scripts/seed/modules.ts             <user-c-tech>

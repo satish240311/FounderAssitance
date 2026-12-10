@@ -8,7 +8,7 @@ export function Team() {
     <>
       <div className="head"><h1>Team</h1></div>
       <p className="sub">
-        Experts write rules and approve them in their field, but never their own change. Admins manage the team. Membership lives in the
+        Experts work on the tasks founders' answers raise in their field. Admins manage the team. Membership lives in the
         <code> staff </code> collection and is checked by the security rules. Until there is a screen for it, admins
         edit that collection in the Firebase console.
       </p>
@@ -18,8 +18,8 @@ export function Team() {
           {people.map(([uid, s]) => (
             <tr key={uid}>
               <td><b>{s.name}</b><br /><code>{uid}</code></td>
-              <td>{s.roles.join(', ')}</td>
-              <td>{s.expertise.map((e) => expertLabel(e)).join(', ') || '–'}</td>
+              <td data-label="Roles">{s.roles.join(', ')}</td>
+              <td data-label="Reviews in">{s.expertise.map((e) => expertLabel(e)).join(', ') || '–'}</td>
             </tr>
           ))}
         </tbody>

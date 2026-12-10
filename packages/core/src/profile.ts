@@ -3,39 +3,29 @@
 
 export type IsoDay = string;
 
-export const TRACKS = ['Idea', 'Company', 'Funding'] as const;
-export type Track = (typeof TRACKS)[number];
-
-/** The stations of the founder's route, in order. */
+/** The stations of the founder's route, in order. The ids match config.stages in content/questions.json. */
 export const STAGES = [
-  { id: 'idea', label: 'Idea', hint: 'problem and solution' },
+  { id: 'idea', label: 'Idea', hint: 'problem and customer' },
   { id: 'validate', label: 'Validate', hint: 'interviews, first users' },
-  { id: 'found', label: 'Found company', hint: 'legal form, notary' },
-  { id: 'fund', label: 'Fund', hint: 'angels, grants' },
-  { id: 'run', label: 'Run', hint: 'tax, legal, hires' },
+  { id: 'found_company', label: 'Found company', hint: 'legal form, registrations' },
+  { id: 'claim_grants_or_seeding', label: 'Grants or seed', hint: 'grants, angels' },
+  { id: 'go_live', label: 'Go live', hint: 'customers, tax, hires' },
 ] as const;
 export type StageId = (typeof STAGES)[number]['id'];
 
-/** Onboarding answers. Stored once at users/{uid}.profile; everything else is derived from it. */
+/** Onboarding answers by question id: an answer id (single), answer ids (multi) or free text. */
+export type Answers = Record<string, string | string[]>;
+
+/** users/{uid}.profile: the founder's answers. Everything else is derived from them. */
 export interface Profile {
-  name: string;
-  role: 'technical' | 'business' | 'both';
-  cofounders: number;
-  advisors: number;
-  company: 'none' | 'ug' | 'gmbh';
-  foundedOn: IsoDay | null;
-  funding: 'none' | 'savings' | 'angels' | 'grant' | 'vc';
-  commitment: 'side' | 'fulltime';
-  fulltimeFrom: IsoDay | null;
-  city: string;
-  state: string;
-  projectName: string;
-  storesPersonalData: boolean;
+  answers: Answers;
+  /** When each answer was last changed. Deadlines of the todos it triggers count from this day. */
+  answeredOn: Record<string, IsoDay>;
   /** Day 1 of the founder's 90-day programme. */
   startedOn: IsoDay;
 }
 
-/** users/{uid}/progress/{ruleId}: the founder marked this rule's item done. */
+/** users/{uid}/progress/{todoId}: the founder marked this todo done. */
 export interface Progress {
   doneOn: IsoDay;
 }

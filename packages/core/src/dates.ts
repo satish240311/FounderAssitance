@@ -35,14 +35,3 @@ export function formatLongDay(day: IsoDay): string {
     new Date(day),
   );
 }
-
-/** "14 Nov" */
-export function formatShortDay(day: IsoDay): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(day));
-}
-
-/** Relative label for something N days after an event: "Week 1", "Week 3", "Month 2". */
-export function relativeLabel(days: number): string {
-  if (days <= 21) return `Week ${Math.max(1, Math.ceil(days / 7))}`;
-  return `Month ${Math.ceil(days / 30)}`;
-}

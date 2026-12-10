@@ -11,7 +11,7 @@ export const funding: ModuleDef = {
   id: 'funding',
   path: '/funding',
   label: 'Funding',
-  track: 'Funding',
+  stages: ['claim_grants_or_seeding'],
   title: 'Funding',
   text: 'Angels, grants and programmes you qualify for, and what unlocks the rest.',
   Page,

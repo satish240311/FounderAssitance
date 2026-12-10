@@ -15,4 +15,4 @@
 - [ ] `npm run test:rules` passes, if `firestore.rules` or data shapes changed
 - [ ] Checked in the browser with the demo accounts (`npm run seed`)
 - [ ] Text founders read follows the voice guidelines in CLAUDE.md (reviewed by the non-technical partner)
-- [ ] Founders still only see expert-approved rules
+- [ ] Founder-facing guidance still comes only from `content/questions.json`, and an expert in the field reviewed changes to it

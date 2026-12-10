@@ -1,77 +1,64 @@
-import company from '../../../content/rules/company.json';
-import funding from '../../../content/rules/funding.json';
-import idea from '../../../content/rules/idea.json';
 import { addDays } from './dates';
-import { makeReview } from './engine';
-import type { NameCheck, Profile, PublishedRule, RuleContent, StaffMember } from './types';
+import type { Profile, StaffMember } from './types';
 
-// Sample data for the emulators and tests. Rule content lives in content/rules/*.json (one file per
-// track) so it can be edited as text; it is placeholder content until real experts write the rules.
-
-/** A rule as stored in content/rules: its content, plus who "reviewed" it in the demo data. */
-export interface ContentRule extends RuleContent {
-  id: string;
-  sampleReview: { by: string; daysAgo: number };
-}
-
-export const CONTENT_RULES = [...idea, ...company, ...funding] as ContentRule[];
-
-export const SAMPLE_RULES: Record<string, RuleContent> = Object.fromEntries(
-  CONTENT_RULES.map(({ id, sampleReview: _, ...content }) => [id, content]),
-);
-
-/** Days before `today` each sample rule was last reviewed, and by whom. */
-export const SAMPLE_REVIEWS: Record<string, { by: string; daysAgo: number }> = Object.fromEntries(
-  CONTENT_RULES.map((r) => [r.id, r.sampleReview]),
-);
+// Sample data for the emulators and tests. The questions and what they trigger come from
+// content/questions.json; this is only who is on the demo team and how the demo founder answered.
 
 export const SAMPLE_STAFF: Record<string, StaffMember & { email: string }> = {
   editor: { email: 'editor@demo.test', name: 'Eva Editor', initials: 'EE', roles: ['admin'], expertise: [] },
-  'expert-lawyer': { email: 'lawyer@demo.test', name: 'Lisa Lawyer', initials: 'LL', roles: ['expert'], expertise: ['lawyer'] },
-  'expert-angel': { email: 'angel@demo.test', name: 'Anna Angel', initials: 'AA', roles: ['expert'], expertise: ['angel_investor'] },
-  'expert-privacy': { email: 'privacy@demo.test', name: 'Dirk Data', initials: 'DD', roles: ['expert'], expertise: ['data_privacy'] },
-  'expert-tax': { email: 'tax@demo.test', name: 'Sabine Steuer', initials: 'SS', roles: ['expert'], expertise: ['tax_advisor'] },
+  'expert-founder': { email: 'founder-expert@demo.test', name: 'Frieda Founder', initials: 'FF', roles: ['expert'], expertise: ['former_founder'] },
+  'expert-lawyer': { email: 'lawyer@demo.test', name: 'Lisa Lawyer', initials: 'LL', roles: ['expert'], expertise: ['legal'] },
+  'expert-angel': { email: 'angel@demo.test', name: 'Anna Angel', initials: 'AA', roles: ['expert'], expertise: ['investor'] },
+  'expert-privacy': { email: 'privacy@demo.test', name: 'Dirk Data', initials: 'DD', roles: ['expert'], expertise: ['data'] },
+  'expert-tax': { email: 'tax@demo.test', name: 'Sabine Steuer', initials: 'SS', roles: ['expert'], expertise: ['tax'] },
 };
 
+/** A solo technical founder with a job, at the idea stage, building a SaaS with an AI API. */
 export function sampleProfile(today: string): Profile {
-  return {
-    name: 'Fritz Founder',
-    role: 'technical',
-    cofounders: 0,
-    advisors: 1,
-    company: 'none',
-    foundedOn: null,
-    funding: 'savings',
-    commitment: 'side',
-    fulltimeFrom: '2027-04-01',
-    city: 'Munich',
-    state: 'Bavaria',
-    projectName: 'Fotobeleg',
-    storesPersonalData: true,
-    startedOn: addDays(today, -40),
+  const startedOn = addDays(today, -5);
+  const answers: Profile['answers'] = {
+    A2: ['employer_not_informed'],
+    A8: '3_6',
+    A9: 'startup_investors',
+    B1: 'Office managers in small dental practices spend about two hours a week matching receipts to bank payments. They do it by hand in Excel and often miss the tax adviser deadline.',
+    B1a: 'named_role',
+    B1b: 'weekly',
+    B1c: 'estimated',
+    B1d: ['manual_or_agency'],
+    B2: ['software_saas'],
+    B2a: 'subscription',
+    B3: 'only_idea',
+    B4: ['domain'],
+    B5: 'b2b',
+    B6: ['none'],
+    B7: ['external_ai_api'],
+    B7a: 'personal_behavioural',
+    B7b: 'no',
+    B9: '25_100k',
+    B9a: ['development'],
+    B9b: ['savings', 'grant'],
+    B10: 'one',
+    B10a: ['speed'],
+    B11: ['website'],
   };
+  return { answers, answeredOn: Object.fromEntries(Object.keys(answers).map((id) => [id, startedOn])), startedOn };
 }
 
-export function sampleNameCheck(name: string, checkedAt: string): NameCheck {
-  return {
-    name,
-    checkedAt,
-    results: [
-      { id: 'dpma', label: 'German trade marks (DPMA)', status: 'warn', detail: '1 similar mark in a related class. Lawyer review booked.' },
-      { id: 'euipo', label: 'EU trade marks (EUIPO)', status: 'clear', detail: 'No conflict found' },
-      { id: 'register', label: 'Commercial register', status: 'clear', detail: 'No company with this name' },
-      { id: 'domains', label: 'Domains', status: 'warn', detail: '.de free, .com taken' },
-    ],
+/**
+ * The demo founder (content/demo.json): employed, employer not told yet, wants investors, only an
+ * idea so far, a SaaS on an AI API with some hardware, needs €100,000 to €500,000. Reaches every expert field.
+ */
+export function demoProfile(today: string): Profile {
+  // Nine days in, so the 14-day todos fall due this week.
+  const startedOn = addDays(today, -9);
+  const answers: Profile['answers'] = {
+    A2: ['employer_not_informed'],
+    A9: 'startup_investors',
+    B3: 'only_idea',
+    B7: ['external_ai_api', 'hardware'],
+    B9: '100_500k',
   };
-}
-
-export function samplePublishedRules(today: string): PublishedRule[] {
-  return Object.entries(SAMPLE_RULES).map(([id, content]) => {
-    const r = SAMPLE_REVIEWS[id]!;
-    const s = SAMPLE_STAFF[r.by]!;
-    const review = makeReview({ uid: r.by, ...s }, content.domain, content.reviewEveryDays, addDays(today, -r.daysAgo));
-    return { ...content, id, version: 1, review };
-  });
+  return { answers, answeredOn: Object.fromEntries(Object.keys(answers).map((id) => [id, startedOn])), startedOn };
 }
 
 /** Password of every seeded account. Local emulators only. */

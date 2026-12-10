@@ -1,6 +1,6 @@
 # Team plan
 
-How we split the work so that 2 to 3 pairs can build Fast Start in parallel without stepping on each other. Each pair has a technical and a non-technical person. Read [CLAUDE.md](../CLAUDE.md) first for what the app is and how it should feel.
+How we split the work so that 2 to 3 pairs can build Founders Journey in parallel without stepping on each other. Each pair has a technical and a non-technical person. Read [CLAUDE.md](../CLAUDE.md) first for what the app is and how it should feel.
 
 ## The idea
 
@@ -9,8 +9,8 @@ We split by **area of the product**, and each area owns its own folders. A pair 
 | Area | What it's about | Owns (folders and files) |
 |---|---|---|
 | **A. Founder journey** | Onboarding, home, plan, route, reminders: everything that makes the app proactive | `apps/web/src/journey/`, `apps/web/src/styles/`, `packages/core/src/engine.ts`, `packages/core/src/profile.ts`, `functions/src/reminders.ts`, `scripts/seed/journey.ts` |
-| **B. Trust and content** | The review section, expert workflow, the rules themselves, security rules | `apps/web/src/review/`, `content/rules/`, `packages/core/src/rules.ts`, `functions/src/reviewRule.ts`, `firestore.rules`, `tests/rules/`, `scripts/seed/trust.ts` |
-| **C. Modules** | The tools behind the tiles: Idea lab, Funding (angels, grants), Company paperwork, name check | `apps/web/src/modules/`, `packages/core/src/modules.ts`, `functions/src/nameCheck.ts`, `scripts/seed/modules.ts` |
+| **B. Trust and content** | The expert inbox, the questions and what they trigger, security rules | `apps/web/src/review/`, `content/questions.json`, `packages/core/src/questions.ts`, `packages/core/src/experts.ts`, `functions/src/expertTasks.ts`, `firestore.rules`, `tests/rules/`, `scripts/seed/trust.ts` |
+| **C. Modules** | The module pages and their tools: Idea lab, Funding (angels, grants), Company paperwork | `apps/web/src/modules/` |
 
 **With two teams:** Team 1 takes A and the Idea lab, Team 2 takes B, the name check and Funding. Company paperwork is mostly rules, so it goes to whoever has capacity, and it's written as content in B's review section.
 
@@ -20,7 +20,7 @@ We split by **area of the product**, and each area owns its own folders. A pair 
 |---|---|---|
 | `apps/web/src/main.tsx` (routes) | A | Module routes come from the registry in `src/modules/index.ts`; this file rarely changes |
 | `apps/web/src/styles/base.css` (colours, type, buttons) | A | Each area keeps its own CSS file next to its screens |
-| `packages/core/src/types.ts` | nobody | Only re-exports `profile.ts`, `rules.ts`, `modules.ts` |
+| `packages/core/src/types.ts` | nobody | Only re-exports `profile.ts`, `questions.ts`, `experts.ts` |
 | `functions/src/index.ts`, `scripts/seed.ts` | nobody | Only list each area's functions and seed files; add a line for yours |
 | `firestore.rules` | B | One file by Firebase design; each area has a marked block |
 | `package.json`, `package-lock.json` | whoever adds a dependency, in a separate PR | Lockfile conflicts are the worst kind |
@@ -29,9 +29,9 @@ GitHub can enforce this. `.github/CODEOWNERS` lists the paths per area. Add your
 
 ### How areas talk to each other
 
-- **Modules feed the plan through facts.** A module writes `users/{uid}/facts/{moduleId}` (helper: `setFacts` in `apps/web/src/modules/facts.ts`), and rules use it as `"<moduleId>.<name>"`, for example `idea.interviewsLogged at least 10`. No engine change is needed. List new fact names in `MODULE_FACT_NAMES` (`packages/core/src/modules.ts`) so editors can pick them.
-- **Modules register themselves** in `apps/web/src/modules/index.ts`. The routes, menu and home tiles all read that list.
-- **Rule content** lives in `content/rules/*.json`, and `npm test` checks it: ids, fields, facts, and references in `after`.
+- **Modules show the founder's todos for their stages** (`stages` in the module definition). Todos come from `content/questions.json`, never from module code.
+- **Modules register themselves** in `apps/web/src/modules/index.ts`. The routes and the menu read that list.
+- **Content** lives in `content/questions.json`, and `npm test` checks it: ids, references in conditions, operators, and that a todo id always means the same todo.
 
 ## Sprint 0: make the split real (done)
 
@@ -131,3 +131,7 @@ The highest-value gaps in the current version:
 5. **Legal positioning.** Rule-based guidance on legal and tax topics touches regulated advice in Germany. Get this checked before real founders use it; it may shape the product, not just the disclaimer.
 6. **Language.** Munich founders are German and international. Decide before the teams build screens (see Sprint 0).
 7. **The questions promise.** The home screen promises "a lawyer has questions for you", but there is no way to ask or answer yet. Either build Ask an expert early, or change the copy.
+
+## Changed 2026-12-10: questions.json replaces the rule editor
+
+The rule editor, drafts, approvals, `publishedRules`, the `reviewRule` function, the name check and module facts are gone. Content comes only from `content/questions.json`; the review section is now the experts' inbox. Some tasks above still talk about rules, the review queue or the name check: read them as "questions and what they trigger" and re-plan them at the next sync.

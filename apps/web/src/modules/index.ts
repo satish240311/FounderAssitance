@@ -1,5 +1,5 @@
-// Area C (modules): every module, in menu order. main.tsx (routes), the header (menu) and the
-// home screen (tiles) read this list, so adding a module only touches src/modules/.
+// Area C (modules): every module, in menu order. main.tsx (routes) and the header (menu) read
+// this list, so adding a module only touches src/modules/.
 import { company } from './company';
 import { funding } from './funding';
 import { idea } from './idea';

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+functions/lib/
+.emulator-data/
+*.log
+.env.local
+.DS_Store
+.firebase/

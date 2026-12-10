@@ -1,0 +1,9 @@
+{
+  "name": "@fast-start/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Domain types and the rules engine that turns a founder profile and expert-reviewed rules into a plan. No Firebase, no React: runs in the browser, in Cloud Functions and in tests.",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

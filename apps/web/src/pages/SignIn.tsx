@@ -1,0 +1,74 @@
+import { auth, usesEmulators } from '../lib';
+import { SAMPLE_FOUNDER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { useState } from 'react';
+
+// Email and password to start with. Google sign-in or email links are a provider switch in Firebase Auth.
+
+export function SignIn() {
+  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const demo = (e: string) => {
+    setMode('in');
+    setEmail(e);
+    setPassword(SAMPLE_PASSWORD);
+  };
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    try {
+      if (mode === 'up') await createUserWithEmailAndPassword(auth, email, password);
+      else await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message.replace('Firebase: ', '') : 'Sign-in failed.');
+    }
+  }
+
+  return (
+    <>
+      <header className="top" style={{ paddingBottom: 14 }}>
+        <div className="bar"><span className="brand">Fast Start</span></div>
+      </header>
+      <form className="form-page" onSubmit={submit}>
+        <h1>{mode === 'in' ? 'Welcome back' : 'Start your route'}</h1>
+        <p className="lead">
+          From idea to running company in Munich. We tell you what's due, and experts check every step. Experts and editors sign in here too.
+        </p>
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="pw">Password</label>
+          <input id="pw" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} required
+            value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error && <p className="err">{error}</p>}
+        <div className="actions">
+          <button type="button" className="lnk" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+            {mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}
+          </button>
+          <button className="btn">{mode === 'in' ? 'Sign in' : 'Create account'}</button>
+        </div>
+        {usesEmulators && (
+          <div className="hint">
+            Local emulators (after <code>npm run seed</code>). Fill in a demo account:{' '}
+            <button type="button" className="lnk" onClick={() => demo(SAMPLE_FOUNDER_EMAIL)}>Jonas Becker (founder)</button>
+            {Object.values(SAMPLE_STAFF).map((s) => (
+              <span key={s.email}>
+                {', '}
+                <button type="button" className="lnk" onClick={() => demo(s.email)}>
+                  {s.name} ({s.roles.includes('expert') ? s.expertise.join(', ').replace('_', ' ') : s.roles[0]})
+                </button>
+              </span>
+            ))}
+            . Or create a new account to try onboarding.
+          </div>
+        )}
+      </form>
+    </>
+  );
+}

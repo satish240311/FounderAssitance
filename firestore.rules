@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Who may read and write what. Tested in tests/rules (npm run test:rules).
+//
+// Founders: their own users/{uid} tree, and read-only published rules.
+// Staff (staff/{uid} exists): rule drafts. Editors write drafts; nobody publishes from the client.
+// Publishing and review decisions happen only in the reviewRule Cloud Function.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function staffPath() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
+    function isStaff() { return signedIn() && exists(staffPath()); }
+    function hasRole(role) { return isStaff() && role in get(staffPath()).data.roles; }
+
+    // ---------- Founders ----------
+
+    match /users/{uid} {
+      allow read: if isMe(uid);
+      allow write: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['profile', 'updatedAt'])
+        && request.resource.data.profile is map
+        && request.resource.data.profile.startedOn is string;
+
+      match /progress/{ruleId} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['doneOn'])
+          && request.resource.data.doneOn is string;
+      }
+
+      // Written by the checkName function only.
+      match /nameChecks/{id} {
+        allow read: if isMe(uid);
+      }
+    }
+
+    // Approved snapshots. Written by the reviewRule function only.
+    match /publishedRules/{ruleId} {
+      allow read: if signedIn();
+    }
+
+    // ---------- Review app ----------
+
+    match /staff/{uid} {
+      allow read: if isMe(uid) || isStaff();
+    }
+
+    match /rules/{ruleId} {
+      function draftShape() {
+        return request.resource.data.keys().hasOnly(
+            ['content', 'status', 'authorUid', 'authorName', 'revision', 'publishedVersion', 'updatedAt'])
+          && request.resource.data.content is map
+          && request.resource.data.authorUid == request.auth.uid;
+      }
+      allow read: if isStaff();
+      allow create: if hasRole('editor') && draftShape()
+        && request.resource.data.status == 'draft'
+        && request.resource.data.revision == 1
+        && request.resource.data.publishedVersion == null;
+      // Every edit bumps the revision, so an approval always names the exact text it approves.
+      allow update: if hasRole('editor') && draftShape()
+        && request.resource.data.status in ['draft', 'in_review']
+        && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.publishedVersion == resource.data.publishedVersion;
+    }
+
+    // Append-only audit log. Written by the reviewRule function only.
+    match /reviews/{id} {
+      allow read: if isStaff();
+    }
+  }
+}

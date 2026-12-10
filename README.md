@@ -17,7 +17,7 @@ npm run dev     # emulators + functions watcher + the app
 npm run seed    # in a second terminal: reset the emulators to demo data
 ```
 
-- App: http://localhost:5173. The sign-in page has links that fill in the demo founder or a demo review team member.
+- App: http://localhost:5173. The sign-in page has a link that signs in as Lisa Lawyer, a demo expert. The other demo accounts are in `packages/core/src/sample.ts` (password `demo-password-1`), for example the founder `jb@demo.test`.
 - Emulator UI (data, users, function logs): http://localhost:4000
 
 No real Firebase project is needed for local work: the project id `demo-fast-start` makes the emulators run offline. Data is saved to `.emulator-data/` when the emulators stop.

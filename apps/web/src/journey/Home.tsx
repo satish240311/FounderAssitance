@@ -20,7 +20,10 @@ export function Home() {
       <Header>
         <h1 className="sr-only">Your plan</h1>
         <div className="hero">
-          <RouteLine plan={plan} />
+          <section className="journey-box" aria-labelledby="journey-title">
+            <h2 id="journey-title">Your journey</h2>
+            <RouteLine plan={plan} />
+          </section>
           <ExpertsPanel />
         </div>
       </Header>

@@ -110,4 +110,4 @@ npm run typecheck
 npm run build
 ```
 
-Before calling a change done: `npm run typecheck`, `npm test`, and `npm run test:rules` when `firestore.rules` or data shapes change. For UI changes, check the screen in the browser with the demo founder; the sign-in page has buttons that fill in the demo accounts.
+Before calling a change done: `npm run typecheck`, `npm test`, and `npm run test:rules` when `firestore.rules` or data shapes change. For UI changes, check the screen in the browser with the demo founder (jb@demo.test, password demo-password-1). The sign-in page has a link that signs in as Lisa Lawyer, a demo expert.

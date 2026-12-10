@@ -7,7 +7,7 @@ import { auth, useCollection } from '../lib';
 import { Ctx, type TaskRow } from './context';
 import { canWorkOn, type Me } from './data';
 import { Founder, Founders } from './pages/Founders';
-import { Inbox } from './pages/Inbox';
+import { Done, Inbox } from './pages/Inbox';
 import { Tasks } from './pages/Tasks';
 import { Team } from './pages/Team';
 import { expertLabel } from '@fast-start/core';
@@ -29,6 +29,7 @@ export function Review({ me }: { me: Me }) {
           <div className="nav-brand">Founders Journey<small>Expert inbox</small></div>
           <div className="nav-links">
             <NavLink to="/review" end>Inbox {mine > 0 && <span className="count">{mine}</span>}</NavLink>
+            <NavLink to="/review/done">Done</NavLink>
             <NavLink to="/review/tasks">All tasks</NavLink>
             <NavLink to="/review/founders">Founders</NavLink>
             <NavLink to="/review/team">Team</NavLink>
@@ -46,6 +47,7 @@ export function Review({ me }: { me: Me }) {
         <main className="main">
           <Routes>
             <Route index element={<Inbox />} />
+            <Route path="done" element={<Done />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="founders" element={<Founders />} />
             <Route path="founders/:uid" element={<Founder />} />

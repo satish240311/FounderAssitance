@@ -82,7 +82,7 @@
     {
       "id": "A2",
       "stage": "idea",
-      "text": "Are you currently employed or a civil servant, and does your idea relate to that job?",
+      "text": "Are you currently employed, and does your idea relate to that job?",
       "type": "multi",
       "block": "A",
       "help": "Select all that apply. 'Not employed' excludes the others.",

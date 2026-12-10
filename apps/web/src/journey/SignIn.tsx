@@ -1,5 +1,5 @@
 import { auth, usesEmulators } from '../lib';
-import { expertLabel, SAMPLE_FOUNDER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
+import { SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
 import './journey.css';
@@ -11,6 +11,9 @@ function randomId(n: number) {
   const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
   return Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => chars[b % chars.length]).join('');
 }
+
+// The demo expert behind the link under the form (local emulators only, after npm run seed).
+const LISA = SAMPLE_STAFF['expert-lawyer']!;
 
 /** A new, valid demo account for sign-up. Local emulators only. */
 function newDemoAccount() {
@@ -36,22 +39,20 @@ export function SignIn() {
       setFilled(null);
     }
   };
-  const demo = (e: string) => {
-    setFilled(null);
-    setMode('in');
-    setEmail(e);
-    setPassword(SAMPLE_PASSWORD);
-  };
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function run(fn: () => Promise<unknown>) {
     setError('');
     try {
-      if (mode === 'up') await createUserWithEmailAndPassword(auth, email, password);
-      else await signInWithEmailAndPassword(auth, email, password);
+      await fn();
     } catch (err) {
       setError(err instanceof Error ? err.message.replace('Firebase: ', '') : 'Sign-in failed.');
     }
+  }
+  const signInAs = (demoEmail: string) => run(() => signInWithEmailAndPassword(auth, demoEmail, SAMPLE_PASSWORD));
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    run(() => (mode === 'up' ? createUserWithEmailAndPassword(auth, email, password) : signInWithEmailAndPassword(auth, email, password)));
   }
 
   return (
@@ -86,21 +87,9 @@ export function SignIn() {
           <button className="btn">{mode === 'in' ? 'Sign in' : 'Create account'}</button>
         </div>
         {usesEmulators && (
-          <div className="hint">
-            Local emulators (after <code>npm run seed</code>). Fill in a demo account:
-            <ul className="demo-accounts">
-              <li>
-                <button type="button" className="lnk" onClick={() => demo(SAMPLE_FOUNDER_EMAIL)}>Fritz Founder</button> (founder)
-              </li>
-              {Object.values(SAMPLE_STAFF).map((s) => (
-                <li key={s.email}>
-                  <button type="button" className="lnk" onClick={() => demo(s.email)}>{s.name}</button>{' '}
-                  ({s.roles.includes('expert') ? s.expertise.map((e) => expertLabel(e).toLowerCase()).join(', ') : s.roles.join(', ')})
-                </li>
-              ))}
-            </ul>
-            Or create a new account to try onboarding.
-          </div>
+          <button type="button" className="lnk demo-link" onClick={() => signInAs(LISA.email)}>
+            Sign in as {LISA.name}, demo expert
+          </button>
         )}
       </form>
     </>

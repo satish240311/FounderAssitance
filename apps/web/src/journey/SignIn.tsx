@@ -1,4 +1,4 @@
-import { auth, usesEmulators } from '../lib';
+import { auth, logAuthError, usesEmulators } from '../lib';
 import { SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
@@ -40,19 +40,19 @@ export function SignIn() {
     }
   };
 
-  async function run(fn: () => Promise<unknown>) {
+  async function run(action: string, fn: () => Promise<unknown>) {
     setError('');
     try {
       await fn();
     } catch (err) {
-      setError(err instanceof Error ? err.message.replace('Firebase: ', '') : 'Sign-in failed.');
+      setError(logAuthError(action, err));
     }
   }
-  const signInAs = (demoEmail: string) => run(() => signInWithEmailAndPassword(auth, demoEmail, SAMPLE_PASSWORD));
+  const signInAs = (demoEmail: string) => run('demo sign-in', () => signInWithEmailAndPassword(auth, demoEmail, SAMPLE_PASSWORD));
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    run(() => (mode === 'up' ? createUserWithEmailAndPassword(auth, email, password) : signInWithEmailAndPassword(auth, email, password)));
+    run(mode === 'up' ? 'sign-up' : 'sign-in', () => (mode === 'up' ? createUserWithEmailAndPassword(auth, email, password) : signInWithEmailAndPassword(auth, email, password)));
   }
 
   return (

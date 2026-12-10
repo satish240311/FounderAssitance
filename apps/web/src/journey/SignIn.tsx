@@ -1,5 +1,5 @@
 import { auth, usesEmulators } from '../lib';
-import { SAMPLE_FOUNDER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
+import { expertLabel, SAMPLE_FOUNDER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
 import './journey.css';
@@ -36,7 +36,7 @@ export function SignIn() {
       <form className="form-page" onSubmit={submit}>
         <h1>{mode === 'in' ? 'Welcome back' : 'Start your route'}</h1>
         <p className="lead">
-          From idea to running company in Munich. We tell you what's due, and experts check every step. Experts and editors sign in here too.
+          From idea to running company in Munich. We tell you what's due, and experts check every step. Experts and admins sign in here too.
         </p>
         <div className="field">
           <label htmlFor="email">Email</label>
@@ -56,17 +56,19 @@ export function SignIn() {
         </div>
         {usesEmulators && (
           <div className="hint">
-            Local emulators (after <code>npm run seed</code>). Fill in a demo account:{' '}
-            <button type="button" className="lnk" onClick={() => demo(SAMPLE_FOUNDER_EMAIL)}>Jonas Becker (founder)</button>
-            {Object.values(SAMPLE_STAFF).map((s) => (
-              <span key={s.email}>
-                {', '}
-                <button type="button" className="lnk" onClick={() => demo(s.email)}>
-                  {s.name} ({s.roles.includes('expert') ? s.expertise.join(', ').replace('_', ' ') : s.roles[0]})
-                </button>
-              </span>
-            ))}
-            . Or create a new account to try onboarding.
+            Local emulators (after <code>npm run seed</code>). Fill in a demo account:
+            <ul className="demo-accounts">
+              <li>
+                <button type="button" className="lnk" onClick={() => demo(SAMPLE_FOUNDER_EMAIL)}>Fritz Founder</button> (founder)
+              </li>
+              {Object.values(SAMPLE_STAFF).map((s) => (
+                <li key={s.email}>
+                  <button type="button" className="lnk" onClick={() => demo(s.email)}>{s.name}</button>{' '}
+                  ({s.roles.includes('expert') ? s.expertise.map((e) => expertLabel(e).toLowerCase()).join(', ') : s.roles.join(', ')})
+                </li>
+              ))}
+            </ul>
+            Or create a new account to try onboarding.
           </div>
         )}
       </form>

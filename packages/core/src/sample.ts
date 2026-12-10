@@ -26,23 +26,16 @@ export const SAMPLE_REVIEWS: Record<string, { by: string; daysAgo: number }> = O
 );
 
 export const SAMPLE_STAFF: Record<string, StaffMember & { email: string }> = {
-  editor: { email: 'editor@demo.test', name: 'Eva Editor', initials: 'EE', roles: ['editor', 'admin'], expertise: [] },
-  'expert-lawyer': { email: 'lawyer@demo.test', name: 'Anna Schmid', initials: 'AS', roles: ['expert'], expertise: ['lawyer'] },
-  'expert-founder': {
-    email: 'founder-expert@demo.test',
-    name: 'Lukas Huber',
-    initials: 'LH',
-    roles: ['expert', 'editor'],
-    expertise: ['former_founder'],
-  },
-  'expert-angel': { email: 'angel@demo.test', name: 'Maria Krause', initials: 'MK', roles: ['expert'], expertise: ['angel_investor'] },
-  'expert-privacy': { email: 'privacy@demo.test', name: 'Tobias Roth', initials: 'TR', roles: ['expert'], expertise: ['data_privacy'] },
-  'expert-tax': { email: 'tax@demo.test', name: 'Petra Wolf', initials: 'PW', roles: ['expert'], expertise: ['tax_advisor'] },
+  editor: { email: 'editor@demo.test', name: 'Eva Editor', initials: 'EE', roles: ['admin'], expertise: [] },
+  'expert-lawyer': { email: 'lawyer@demo.test', name: 'Lisa Lawyer', initials: 'LL', roles: ['expert'], expertise: ['lawyer'] },
+  'expert-angel': { email: 'angel@demo.test', name: 'Anna Angel', initials: 'AA', roles: ['expert'], expertise: ['angel_investor'] },
+  'expert-privacy': { email: 'privacy@demo.test', name: 'Dirk Data', initials: 'DD', roles: ['expert'], expertise: ['data_privacy'] },
+  'expert-tax': { email: 'tax@demo.test', name: 'Sabine Steuer', initials: 'SS', roles: ['expert'], expertise: ['tax_advisor'] },
 };
 
 export function sampleProfile(today: string): Profile {
   return {
-    name: 'Jonas Becker',
+    name: 'Fritz Founder',
     role: 'technical',
     cofounders: 0,
     advisors: 1,

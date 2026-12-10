@@ -1,5 +1,5 @@
 // Area A (founder journey): the full roadmap and the experts behind the plan.
-import { EXPERT_DOMAINS, formatLongDay } from '@fast-start/core';
+import { expertLabel, formatLongDay } from '@fast-start/core';
 import { ComingUp, DueList } from './DueList';
 import { Header, PageTitle } from './Header';
 import { useFounder } from './data';
@@ -45,7 +45,7 @@ export function Experts() {
                 <span className="av" aria-hidden="true">{r.reviewerInitials}</span>
                 <div>
                   <b>{r.reviewerName}</b>
-                  <span>{EXPERT_DOMAINS[r.domain]} · last review {formatLongDay(r.reviewedOn)}</span>
+                  <span>{expertLabel(r.domain)} · last review {formatLongDay(r.reviewedOn)}</span>
                 </div>
               </li>
             ))}

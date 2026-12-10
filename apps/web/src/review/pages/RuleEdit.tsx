@@ -2,6 +2,7 @@ import { useCollection } from '../../lib';
 import {
   buildFacts,
   EXPERT_DOMAINS,
+  expertLabel,
   FACT_NAMES,
   fillTemplate,
   formatLongDay,
@@ -84,7 +85,7 @@ export function RuleEdit({ id }: { id?: string }) {
   if (id && loading) return <p className="sub">Loading…</p>;
   if (id && !draft) return <p className="sub">No rule with the id <code>{id}</code>.</p>;
 
-  const canEdit = me.roles.includes('editor');
+  const canEdit = me.roles.includes('expert');
   const set = (patch: Partial<RuleContent>) => {
     setContent({ ...content, ...patch });
     setDirty(true);
@@ -137,6 +138,7 @@ export function RuleEdit({ id }: { id?: string }) {
 
       <div className="cols">
         <div className="card">
+          {!canEdit && <div className="notice" style={{ marginBottom: 14 }}>Only experts change rule text. You can read it here.</div>}
           <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0 }}>
             <div className="form">
               {!id && (
@@ -251,7 +253,7 @@ export function RuleEdit({ id }: { id?: string }) {
             <h3>Founder preview</h3>
             <div className="preview">
               <b>{fillTemplate(content.title, preview) || 'Title'}</b>
-              <p>{content.track} · Reviewed by {EXPERT_DOMAINS[content.domain].toLowerCase()}</p>
+              <p>{content.track} · Reviewed by {expertLabel(content.domain).toLowerCase()}</p>
               <p>{fillTemplate(content.why, preview)}</p>
             </div>
             <p className="sub" style={{ marginTop: 8 }}>With the demo founder's facts filled in.</p>
@@ -277,7 +279,7 @@ function ReviewPanel({ id, blocked, dirty }: { id: string; blocked: string | nul
     setMsg('');
     try {
       const r = await reviewRule(id, draft.revision, decision, comment);
-      setMsg(decision === 'approve' ? `Approved. Version ${r.data.version} is live.` : 'Sent back to the editor.');
+      setMsg(decision === 'approve' ? `Approved. Version ${r.data.version} is live.` : 'Sent back to the author.');
       setComment('');
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Failed.');
@@ -291,7 +293,7 @@ function ReviewPanel({ id, blocked, dirty }: { id: string; blocked: string | nul
       <h3>Review</h3>
       {blocked ? (
         <div className={`notice ${draft.status === 'in_review' ? '' : 'warn'}`}>
-          {draft.status === 'in_review' ? `Waiting for a ${EXPERT_DOMAINS[draft.content.domain].toLowerCase()}. ${blocked}` : blocked}
+          {draft.status === 'in_review' ? `Waiting for a ${expertLabel(draft.content.domain).toLowerCase()}. ${blocked}` : blocked}
         </div>
       ) : (
         <>

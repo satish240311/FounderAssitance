@@ -1,4 +1,4 @@
-import { EXPERT_DOMAINS, formatLongDay, type RuleDraft } from '@fast-start/core';
+import { expertLabel, formatLongDay, type RuleDraft } from '@fast-start/core';
 import { Link } from 'react-router';
 import { dueForReReview, useAdmin } from '../context';
 import { cannotReview } from '../data';
@@ -15,7 +15,7 @@ function DraftTable({ rows, empty }: { rows: [string, RuleDraft][]; empty: strin
         {rows.map(([id, d]) => (
           <tr key={id}>
             <td><Link to={`/review/rules/${id}`}>{d.content.title}</Link><br /><code>{id}</code></td>
-            <td>{EXPERT_DOMAINS[d.content.domain]}</td>
+            <td>{expertLabel(d.content.domain)}</td>
             <td><StatusBadge status={d.status} /></td>
             <td>{d.authorName}<br /><span className="sub">{formatLongDay(d.updatedAt.slice(0, 10))}, rev. {d.revision}</span></td>
           </tr>
@@ -32,7 +32,7 @@ export function Queue() {
   const waiting = all.filter(([, d]) => d.status === 'in_review' && cannotReview(d, me));
   const back = all.filter(([, d]) => d.status === 'changes_requested' || d.status === 'draft');
   const stale = dueForReReview(published, today)
-    .filter((r) => me.roles.includes('editor') || me.expertise.includes(r.domain))
+    .filter((r) => me.roles.includes('admin') || me.expertise.includes(r.domain))
     .filter((r) => drafts[r.id]?.status === 'published');
 
   return (
@@ -57,7 +57,7 @@ export function Queue() {
             {stale.map((r) => (
               <tr key={r.id}>
                 <td><Link to={`/review/rules/${r.id}`}>{r.title}</Link><br /><code>{r.id}</code></td>
-                <td>{EXPERT_DOMAINS[r.domain]}</td>
+                <td>{expertLabel(r.domain)}</td>
                 <td>{r.review.reviewerName}, {formatLongDay(r.review.reviewedOn)}</td>
                 <td>
                   <span className={`badge ${r.review.nextReviewOn < today ? 'b-stale' : 'b-changes_requested'}`}>
@@ -70,7 +70,7 @@ export function Queue() {
         </table>
       ) : <p className="empty">All reviews are current.</p>}
 
-      {me.roles.includes('editor') && (
+      {me.roles.includes('expert') && (
         <>
           <h2>Drafts and changes requested ({back.length})</h2>
           <DraftTable rows={back} empty="No open drafts." />

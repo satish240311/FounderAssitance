@@ -80,27 +80,28 @@ describe('founders', () => {
 });
 
 describe('review team', () => {
-  it('editors create drafts in their own name only', async () => {
-    await assertSucceeds(setDoc(doc(as('editor'), 'rules/new-rule'), draft('editor')));
-    await assertFails(setDoc(doc(as('editor'), 'rules/other'), draft('expert-lawyer')));
-    await assertFails(setDoc(doc(as('editor'), 'rules/sneaky'), draft('editor', { status: 'published' })));
+  it('experts create drafts in their own name only', async () => {
+    await assertSucceeds(setDoc(doc(as('expert-lawyer'), 'rules/new-rule'), draft('expert-lawyer')));
+    await assertFails(setDoc(doc(as('expert-lawyer'), 'rules/other'), draft('editor')));
+    await assertFails(setDoc(doc(as('expert-lawyer'), 'rules/sneaky'), draft('expert-lawyer', { status: 'published' })));
   });
 
-  it('editors edit with a new revision and can send for review, but cannot publish', async () => {
-    const ref = doc(as('editor'), 'rules/legal-form');
-    await assertSucceeds(updateDoc(ref, { status: 'in_review', revision: 3, authorUid: 'editor' }));
-    await assertFails(updateDoc(ref, { status: 'in_review', revision: 3, authorUid: 'editor' }));
-    await assertFails(updateDoc(ref, { status: 'published', revision: 4, authorUid: 'editor' }));
-    await assertFails(updateDoc(ref, { revision: 4, publishedVersion: 9, authorUid: 'editor' }));
+  it('experts edit with a new revision and can send for review, but cannot publish', async () => {
+    const ref = doc(as('expert-lawyer'), 'rules/legal-form');
+    await assertSucceeds(updateDoc(ref, { status: 'in_review', revision: 3, authorUid: 'expert-lawyer' }));
+    await assertFails(updateDoc(ref, { status: 'in_review', revision: 3, authorUid: 'expert-lawyer' }));
+    await assertFails(updateDoc(ref, { status: 'published', revision: 4, authorUid: 'expert-lawyer' }));
+    await assertFails(updateDoc(ref, { revision: 4, publishedVersion: 9, authorUid: 'expert-lawyer' }));
   });
 
-  it('experts without the editor role cannot change drafts', async () => {
-    await assertSucceeds(getDoc(doc(as('expert-lawyer'), 'rules/legal-form')));
-    await assertFails(updateDoc(doc(as('expert-lawyer'), 'rules/legal-form'), { status: 'in_review', revision: 3, authorUid: 'expert-lawyer' }));
+  it('staff without the expert role cannot change drafts', async () => {
+    await assertSucceeds(getDoc(doc(as('editor'), 'rules/legal-form')));
+    await assertFails(updateDoc(doc(as('editor'), 'rules/legal-form'), { status: 'in_review', revision: 3, authorUid: 'editor' }));
+    await assertFails(setDoc(doc(as('editor'), 'rules/new-rule'), draft('editor')));
   });
 
   it('nobody writes publishedRules, reviews or staff from the client', async () => {
-    await assertFails(setDoc(doc(as('editor'), 'publishedRules/legal-form'), { title: 'x' }));
+    await assertFails(setDoc(doc(as('expert-lawyer'), 'publishedRules/legal-form'), { title: 'x' }));
     await assertFails(setDoc(doc(as('expert-lawyer'), 'reviews/x'), { ruleId: 'legal-form' }));
     await assertFails(setDoc(doc(as('editor'), 'staff/alice'), { roles: ['admin'] }));
   });

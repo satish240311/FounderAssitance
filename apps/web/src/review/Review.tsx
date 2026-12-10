@@ -25,7 +25,7 @@ export function Review({ me }: { me: Me }) {
           <div className="nav-brand">Fast Start<small>Rules and review</small></div>
           <NavLink to="/review" end>Review queue {mine > 0 && <span className="count">{mine}</span>}</NavLink>
           <NavLink to="/review/rules" end>All rules</NavLink>
-          {me.roles.includes('editor') && <NavLink to="/review/rules/new">New rule</NavLink>}
+          {me.roles.includes('expert') && <NavLink to="/review/rules/new">New rule</NavLink>}
           <NavLink to="/review/team">Team</NavLink>
           {profile ? <Link to="/">Founder view</Link> : <Link to="/onboarding">Try the founder view</Link>}
           <div className="nav-me">

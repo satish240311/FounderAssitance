@@ -1,4 +1,4 @@
-import { EXPERT_DOMAINS, type ExpertDomain, type Profile, type Urgency } from '@fast-start/core';
+import { expertLabel, type ExpertDomain, type Profile, type Urgency } from '@fast-start/core';
 
 export const ROLE = { technical: 'Technical founder', business: 'Business founder', both: 'Technical and business' } as const;
 export const COMPANY = { none: 'Not founded yet', ug: 'UG (haftungsbeschränkt)', gmbh: 'GmbH' } as const;
@@ -48,7 +48,7 @@ export function dotClass(u: Urgency): string {
 }
 
 export function expert(domain: ExpertDomain): string {
-  return EXPERT_DOMAINS[domain];
+  return expertLabel(domain);
 }
 
 export function withArticle(noun: string): string {

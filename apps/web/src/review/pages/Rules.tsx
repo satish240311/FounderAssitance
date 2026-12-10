@@ -1,4 +1,4 @@
-import { EXPERT_DOMAINS, formatLongDay, type RuleStatus } from '@fast-start/core';
+import { expertLabel, formatLongDay, type RuleStatus } from '@fast-start/core';
 import { Link } from 'react-router';
 import { useAdmin } from '../context';
 
@@ -37,7 +37,7 @@ export function Rules() {
               <tr key={id}>
                 <td><Link to={`/review/rules/${id}`}>{title}</Link><br /><code>{id}</code></td>
                 <td>{c?.track} / {c?.stage}</td>
-                <td>{c && EXPERT_DOMAINS[c.domain]}</td>
+                <td>{c && expertLabel(c.domain)}</td>
                 <td>{d ? <StatusBadge status={d.status} /> : '–'}</td>
                 <td>{p ? <>v{p.version}, {p.review.reviewerName}</> : <span className="sub">not live</span>}</td>
                 <td>

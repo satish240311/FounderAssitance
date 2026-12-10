@@ -83,7 +83,7 @@ Technical:
 - [ ] Account deletion and data export for founders (GDPR), as functions.
 
 Non-technical:
-- [ ] Recruit the first experts: one lawyer, one tax advisor, two former founders, one angel investor, one data privacy expert. Agree how much of their time we need and what they get for it.
+- [ ] Recruit the first experts: one lawyer, one tax advisor, one angel investor, one data privacy expert. Agree how much of their time we need and what they get for it.
 - [ ] With them, write the first 30 rules for the most common route (solo technical founder, no company, Munich, savings), from idea to first hire. Content goes into `content/rules/` or the review section.
 - [ ] Define the review standard: what an expert checks, how often each type of rule is re-reviewed, and what happens when experts disagree.
 - [ ] Legal check of our own positioning. Have a lawyer confirm how we must word and offer this guidance, given the German rules on legal and tax advice (Rechtsdienstleistungsgesetz, Steuerberatungsgesetz). Add disclaimers, a privacy policy and terms.

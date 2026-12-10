@@ -1,4 +1,4 @@
-import { EXPERT_DOMAINS, type Plan } from '@fast-start/core';
+import { expertLabel, type Plan } from '@fast-start/core';
 import { Link } from 'react-router';
 import { useFounder } from './data';
 import { COMPANY, FUNDING, ROLE, team, time } from './labels';
@@ -32,7 +32,7 @@ export function TrustBox({ plan }: { plan: Plan }) {
         Each item shows who reviewed it and when. {plan.reviewers.length} experts reviewed your plan.
       </p>
       <div className="roles">
-        {domains.map((d) => <span key={d}>{EXPERT_DOMAINS[d]}</span>)}
+        {domains.map((d) => <span key={d}>{expertLabel(d)}</span>)}
       </div>
     </div>
   );

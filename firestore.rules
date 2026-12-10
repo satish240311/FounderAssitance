@@ -4,7 +4,7 @@ rules_version = '2';
 // Owned by area B. Each area has a marked block below; change your own block in a PR, with a test.
 //
 // Founders: their own users/{uid} tree, and read-only published rules.
-// Staff (staff/{uid} exists): rule drafts. Editors write drafts; nobody publishes from the client.
+// Staff (staff/{uid} exists): rule drafts. Experts write drafts; nobody publishes from the client.
 // Publishing and review decisions happen only in the reviewRule Cloud Function.
 
 service cloud.firestore {
@@ -65,12 +65,12 @@ service cloud.firestore {
           && request.resource.data.authorUid == request.auth.uid;
       }
       allow read: if isStaff();
-      allow create: if hasRole('editor') && draftShape()
+      allow create: if hasRole('expert') && draftShape()
         && request.resource.data.status == 'draft'
         && request.resource.data.revision == 1
         && request.resource.data.publishedVersion == null;
       // Every edit bumps the revision, so an approval always names the exact text it approves.
-      allow update: if hasRole('editor') && draftShape()
+      allow update: if hasRole('expert') && draftShape()
         && request.resource.data.status in ['draft', 'in_review']
         && request.resource.data.revision == resource.data.revision + 1
         && request.resource.data.publishedVersion == resource.data.publishedVersion;

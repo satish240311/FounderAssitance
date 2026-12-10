@@ -1,6 +1,6 @@
 # Fast Start
 
-Fast Start guides first-time founders in Munich from an idea to a running company. Founders answer a few onboarding questions. The app then tells them what is due, when, and why, based on rules that practitioners write and approve: lawyers, tax advisors, former founders, angel investors, data privacy experts and tech leads. Founders never have to know what comes next. That is our job.
+Fast Start guides first-time founders in Munich from an idea to a running company. Founders answer a few onboarding questions. The app then tells them what is due, when, and why, based on rules that practitioners write and approve: lawyers, tax advisors, angel investors, data privacy experts and tech leads. Founders never have to know what comes next. That is our job.
 
 The promise that sets us apart: **everything a founder sees was checked by a human expert in that field.** Protect it in every change.
 

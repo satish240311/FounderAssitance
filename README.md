@@ -1,11 +1,11 @@
 # Fast Start
 
-Guides early-stage founders in Munich from idea to running company. The app tells founders what is due, based on rules that practitioners (lawyers, tax advisors, former founders, angel investors, data privacy experts, tech leads) write and approve. Founders only ever see approved rules.
+Guides early-stage founders in Munich from idea to running company. The app tells founders what is due, based on rules that practitioners (lawyers, tax advisors, angel investors, data privacy experts, tech leads) write and approve. Founders only ever see approved rules.
 
 One web app (`apps/web`) for everyone, with one sign-in:
 
 - **Founders** see onboarding, their plan, the checklist and the name check.
-- **The review team** (editors and experts) also get a **Review** menu item: the `/review` section, where they write rules, review them and re-review them on schedule. It has its own denser look. Who is on the team is stored in `staff/{uid}`, and the security rules enforce what each person can do.
+- **The review team** (experts and admins) also get a **Review** menu item: the `/review` section, where they write rules, review them and re-review them on schedule. It has its own denser look. Who is on the team is stored in `staff/{uid}`, and the security rules enforce what each person can do.
 
 ## Getting started
 
@@ -41,7 +41,7 @@ The code is split into three areas so teams can work in parallel; see [docs/team
 
 ```
 apps/web/src/journey   Founder journey: onboarding, home, plan, roadmap, sign-in.
-apps/web/src/review    Review section for editors and experts (/review).
+apps/web/src/review    Review section for experts and admins (/review).
 apps/web/src/modules   Module tools (Idea lab, Funding, Company, name check), registered in modules/index.ts.
 apps/web/src/styles    Shared styles. apps/web/src/lib: Firebase setup and live-data hooks.
 packages/core          Types, the rules engine, sample data. No Firebase, no React.
@@ -59,9 +59,9 @@ scripts/seed           Demo data for the emulators, one file per area.
 
 **Review flow** (the trust promise):
 
-1. An editor writes or changes a rule in the review section (`rules/{id}`). Every save bumps `revision`.
-2. The editor sends it for review.
-3. An expert in the rule's field approves or requests changes. This runs in the `reviewRule` function, which checks that the expert has that field, did not make the last change, and approves the exact revision they saw.
+1. An expert writes or changes a rule in the review section (`rules/{id}`). Any expert may edit any rule. Every save bumps `revision`.
+2. They send it for review.
+3. Another expert in the rule's field approves or requests changes. This runs in the `reviewRule` function, which checks that the expert has that field, did not make the last change, and approves the exact revision they saw.
 4. Approval copies the rule to `publishedRules/{id}` with the reviewer's name and the next review date, and appends to the `reviews` log with the approved text.
 5. Rules due for re-review show up in the queue; founders see the share of their plan with a current review.
 
@@ -74,7 +74,7 @@ scripts/seed           Demo data for the emulators, one file per area.
 | `users/{uid}/nameChecks/latest` | `checkName` | the founder |
 | `users/{uid}/facts/{module}` (e.g. `{ interviewsLogged: 6 }`) | the founder, through a module | the founder; rules read it as `module.name` |
 | `publishedRules/{id}` | `reviewRule` | any signed-in user |
-| `rules/{id}` (working copies) | editors | staff |
+| `rules/{id}` (working copies) | experts | staff |
 | `reviews/{auto}` (audit log) | `reviewRule` | staff |
 | `staff/{uid}` `{ roles, expertise }` | admins (console for now) | staff |
 

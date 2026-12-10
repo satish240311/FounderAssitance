@@ -5,12 +5,19 @@ import type { IsoDay, StageId, Track } from './profile';
 export const EXPERT_DOMAINS = {
   lawyer: 'Lawyer',
   tax_advisor: 'Tax advisor',
-  former_founder: 'Former founder',
   angel_investor: 'Angel investor',
   data_privacy: 'Data privacy expert',
   tech_lead: 'Tech lead',
 } as const;
 export type ExpertDomain = keyof typeof EXPERT_DOMAINS;
+
+/** Label for a field of expertise. Stored data can name a field that was since removed: show it rather than crash. */
+export function expertLabel(domain: string): string {
+  const known = (EXPERT_DOMAINS as Record<string, string>)[domain];
+  if (known) return known;
+  const words = domain.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 export type FactValue = string | number | boolean | null;
 export type Facts = Record<string, FactValue>;
@@ -30,7 +37,7 @@ export type DueSpec =
   /** N days after the company was founded. Until then the item shows under "Coming up". */
   | { kind: 'sinceFounded'; days: number };
 
-/** What an editor writes and an expert reviews. */
+/** What an expert writes and another expert in the rule's field reviews. */
 export interface RuleContent {
   /** May contain {projectName} or {city}. */
   title: string;
@@ -97,7 +104,8 @@ export interface ReviewLogEntry {
   content: RuleContent;
 }
 
-export type StaffRole = 'editor' | 'expert' | 'admin';
+/** Experts write rules and approve them in their field (never their own change). Admins manage the team. */
+export type StaffRole = 'expert' | 'admin';
 
 /** staff/{uid}: who may use the review section (/review). Managed by admins, read by security rules. */
 export interface StaffMember {

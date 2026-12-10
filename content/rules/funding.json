@@ -47,10 +47,10 @@
       "kind": "sinceStart",
       "days": 40
     },
-    "domain": "former_founder",
+    "domain": "angel_investor",
     "reviewEveryDays": 180,
     "sampleReview": {
-      "by": "expert-founder",
+      "by": "expert-angel",
       "daysAgo": 20
     }
   },

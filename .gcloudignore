@@ -1,0 +1,17 @@
+# Files not uploaded by `gcloud builds submit` / `gcloud run deploy --source`.
+# nginx.conf and Dockerfile must NOT be listed here.
+.gcloudignore
+.git
+.gitignore
+.github
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+functions/lib/
+.emulator-data/
+.firebase/
+*.log
+*.tar.gz
+.env.local
+.DS_Store

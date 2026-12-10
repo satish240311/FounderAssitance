@@ -1,0 +1,12 @@
+# Keep the build context small. nginx.conf must NOT be listed here.
+.git
+.github
+**/node_modules
+**/dist
+functions/lib
+.emulator-data
+.firebase
+*.log
+*.tar.gz
+.env.local
+.DS_Store

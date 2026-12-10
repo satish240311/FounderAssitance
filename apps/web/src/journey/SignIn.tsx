@@ -2,6 +2,7 @@ import { auth, usesEmulators } from '../lib';
 import { SAMPLE_FOUNDER_EMAIL, SAMPLE_PASSWORD, SAMPLE_STAFF } from '@fast-start/core';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
+import './journey.css';
 
 // Email and password to start with. Google sign-in or email links are a provider switch in Firebase Auth.
 

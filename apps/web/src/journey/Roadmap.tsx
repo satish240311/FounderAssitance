@@ -1,31 +1,9 @@
-import { EXPERT_DOMAINS, formatLongDay, type Track } from '@fast-start/core';
-import { ComingUp, DueList } from '../components/DueList';
-import { Header, PageTitle } from '../components/Header';
-import { useFounder } from '../data';
-
-// Starting points for the module screens. Each will grow its own tools (interview log, angel readiness score, …).
-
-const LEADS: Record<Track, string> = {
-  Idea: 'Sharpen the problem, test it with interviews, decide whether to commit.',
-  Funding: 'Angels, grants and programmes you qualify for, and what unlocks the rest.',
-  Company: 'Founding, registrations, tax and deadlines, in the right order.',
-};
-
-export function TrackPage({ track }: { track: Track }) {
-  const { plan } = useFounder();
-  if (!plan) return null;
-  return (
-    <>
-      <Header><PageTitle title={track} lead={LEADS[track]} /></Header>
-      <div className="wrap single">
-        <main>
-          <DueList title="Your steps" items={plan.items.filter((i) => i.track === track)} filters={false} />
-          <ComingUp title="Once you've founded" items={plan.later.filter((l) => l.track === track)} />
-        </main>
-      </div>
-    </>
-  );
-}
+// Area A (founder journey): the full roadmap and the experts behind the plan.
+import { EXPERT_DOMAINS, formatLongDay } from '@fast-start/core';
+import { ComingUp, DueList } from './DueList';
+import { Header, PageTitle } from './Header';
+import { useFounder } from './data';
+import './journey.css';
 
 export function Roadmap() {
   const { plan } = useFounder();

@@ -3,16 +3,18 @@ import { formatShortDay, type Plan } from '@fast-start/core';
 import { signOut } from 'firebase/auth';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
-import { useFounder } from '../data';
+import { MODULES } from '../modules';
+import { useFounder } from './data';
+import './journey.css';
 
-const MENU = [
+// Module menu items come from the module registry (src/modules), so modules don't edit this file.
+// Built at render time: module pages import this file, so MODULES isn't ready when it loads.
+const menu = (): [string, string][] => [
   ['/', 'Home'],
   ['/roadmap', 'Roadmap'],
-  ['/idea', 'Idea'],
-  ['/funding', 'Funding'],
-  ['/company', 'Company'],
+  ...MODULES.map((m): [string, string] => [m.path, m.label]),
   ['/experts', 'Experts'],
-] as const;
+];
 
 function initials(name: string) {
   return name
@@ -30,7 +32,7 @@ export function Header({ children }: { children?: ReactNode }) {
       <div className="bar">
         <Link className="brand" to="/">Fast Start</Link>
         <nav className="menu" aria-label="Main">
-          {MENU.map(([to, label]) => (
+          {menu().map(([to, label]) => (
             <NavLink key={to} to={to} end>{label}</NavLink>
           ))}
           {isStaff && <NavLink to="/review">Review</NavLink>}

@@ -1,0 +1,20 @@
+/* Area C (modules): tiles on the home screen, name check panel, module pages. */
+
+/* Module tiles */
+.mods{max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 56px}
+.mods h2{font-size:22px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;min-height:150px}
+.mod:hover{border-color:var(--acc)}
+.mod h3{font-size:20px}
+.mod p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.mod .row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter div{height:100%;background:var(--acc)}
+
+/* Name check */
+.checks{list-style:none;padding:0;margin:0;font-size:15px}
+.checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.checks li:last-child{border:0}
+.checks .dot{margin-top:7px}
+.checks span{color:var(--mut);font-size:14px;grid-column:2}

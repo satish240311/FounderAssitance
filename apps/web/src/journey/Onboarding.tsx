@@ -1,8 +1,10 @@
 import type { Profile } from '@fast-start/core';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { runNameCheck, saveProfile, useFounder } from '../data';
-import { COMPANY, FUNDING, ROLE, STATES } from '../labels';
+import { runNameCheck } from '../modules/namecheck/NameCheckBox';
+import { saveProfile, useFounder } from './data';
+import { COMPANY, FUNDING, ROLE, STATES } from './labels';
+import './journey.css';
 
 // One question per screen. Every answer is a fact the rules engine can use (see buildFacts in core).
 

@@ -3,17 +3,21 @@ import type { User } from 'firebase/auth';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
-import { FounderProvider, useFounder } from './data';
+import { FounderProvider, useFounder } from './journey/data';
+import { Home } from './journey/Home';
+import { Onboarding } from './journey/Onboarding';
+import { Experts, Roadmap } from './journey/Roadmap';
+import { SignIn } from './journey/SignIn';
 import { useDoc, useUser } from './lib';
-import { Home } from './pages/Home';
-import { Onboarding } from './pages/Onboarding';
-import { Experts, Roadmap, TrackPage } from './pages/Sections';
-import { SignIn } from './pages/SignIn';
+import { MODULES } from './modules';
 import { Review } from './review/Review';
-import './styles.css';
+import './styles/base.css';
 
 // One app for everyone. Founders see their plan; review team members (staff/{uid} exists)
 // also get the review section at /review. Security rules enforce the split, not this file.
+//
+// Areas: src/journey (A), src/review (B), src/modules (C). Module routes come from the module
+// registry, so teams rarely need to edit this file.
 
 function App() {
   const user = useUser();
@@ -52,9 +56,9 @@ function Founder() {
       <Route path="/" element={<Home />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/roadmap" element={<Roadmap />} />
-      <Route path="/idea" element={<TrackPage track="Idea" key="Idea" />} />
-      <Route path="/funding" element={<TrackPage track="Funding" key="Funding" />} />
-      <Route path="/company" element={<TrackPage track="Company" key="Company" />} />
+      {MODULES.map((m) => (
+        <Route key={m.id} path={m.path} element={<m.Page />} />
+      ))}
       <Route path="/experts" element={<Experts />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

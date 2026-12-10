@@ -1,7 +1,7 @@
 import { formatDay, formatLongDay, TRACKS, type LaterItem, type PlanItem, type Track } from '@fast-start/core';
 import { useState } from 'react';
-import { setDone, useFounder } from '../data';
-import { dotClass, expert } from '../labels';
+import { setDone, useFounder } from './data';
+import { dotClass, expert } from './labels';
 
 export function DueList({ items, title = 'Due now', filters = true }: { items: PlanItem[]; title?: string; filters?: boolean }) {
   const [track, setTrack] = useState<Track | 'all'>('all');

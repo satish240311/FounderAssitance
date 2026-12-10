@@ -53,6 +53,13 @@ describe('founders', () => {
     await assertFails(setDoc(doc(as('bob'), 'users/alice/progress/legal-form'), { doneOn: '2026-12-10' }));
   });
 
+  it('write facts for their own modules only', async () => {
+    await assertSucceeds(setDoc(doc(as('alice'), 'users/alice/facts/idea'), { interviewsLogged: 6 }));
+    await assertSucceeds(getDoc(doc(as('alice'), 'users/alice/facts/idea')));
+    await assertFails(setDoc(doc(as('bob'), 'users/alice/facts/idea'), { interviewsLogged: 10 }));
+    await assertFails(getDoc(doc(as('bob'), 'users/alice/facts/idea')));
+  });
+
   it('cannot store unknown fields', async () => {
     await assertFails(setDoc(doc(as('alice'), 'users/alice'), { profile: sampleProfile('2026-12-10'), isAdmin: true }));
     await assertFails(setDoc(doc(as('alice'), 'users/alice/progress/x'), { doneOn: '2026-12-10', note: 'hi' }));

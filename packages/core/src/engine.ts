@@ -6,6 +6,8 @@ import {
   type DueSpec,
   type Facts,
   type IsoDay,
+  MODULE_FACT_NAMES,
+  type ModuleFacts,
   type NameCheck,
   type Profile,
   type Progress,
@@ -20,10 +22,14 @@ import {
 
 export const PROGRAMME_DAYS = 90;
 
-/** Facts the rule conditions can refer to. Editors pick from these names in the review app. */
-export function buildFacts(profile: Profile, nameCheck: NameCheck | null): Facts {
+/** Facts the rule conditions can refer to. Editors pick from these names in the review section. */
+export function buildFacts(profile: Profile, nameCheck: NameCheck | null, moduleFacts: ModuleFacts = {}): Facts {
   const marks = nameCheck?.results.filter((r) => r.id === 'dpma' || r.id === 'euipo') ?? [];
+  const fromModules = Object.entries(moduleFacts).flatMap(([module, facts]) =>
+    Object.entries(facts).map(([name, value]) => [`${module}.${name}`, value] as const),
+  );
   return {
+    ...Object.fromEntries(fromModules),
     role: profile.role,
     solo: profile.cofounders === 0,
     cofounders: profile.cofounders,
@@ -39,8 +45,8 @@ export function buildFacts(profile: Profile, nameCheck: NameCheck | null): Facts
   };
 }
 
-/** The fact names with an example value, for the condition editor. */
-export const FACT_NAMES = [
+/** The fact names, for the condition editor. */
+export const PROFILE_FACT_NAMES = [
   'role',
   'solo',
   'cofounders',
@@ -53,7 +59,8 @@ export const FACT_NAMES = [
   'projectName',
   'storesPersonalData',
   'trademarkConflict',
-] as const;
+];
+export const FACT_NAMES: string[] = [...PROFILE_FACT_NAMES, ...MODULE_FACT_NAMES];
 
 export function matches(c: Condition, facts: Facts): boolean {
   const v = facts[c.fact] ?? null;
@@ -64,6 +71,10 @@ export function matches(c: Condition, facts: Facts): boolean {
       return v !== c.value;
     case 'in':
       return Array.isArray(c.value) && c.value.includes(v);
+    case 'gte':
+      return typeof v === 'number' && typeof c.value === 'number' && v >= c.value;
+    case 'lte':
+      return typeof v === 'number' && typeof c.value === 'number' && v <= c.value;
   }
 }
 
@@ -159,14 +170,17 @@ export interface Plan {
   reviewers: Review[];
 }
 
-export function planFor(
-  profile: Profile,
-  rules: PublishedRule[],
-  progress: Record<string, Progress>,
-  nameCheck: NameCheck | null,
-  today: IsoDay,
-): Plan {
-  const facts = buildFacts(profile, nameCheck);
+/** Everything the plan depends on. Add new inputs here as optional fields. */
+export interface PlanInput {
+  profile: Profile;
+  rules: PublishedRule[];
+  progress: Record<string, Progress>;
+  nameCheck?: NameCheck | null;
+  moduleFacts?: ModuleFacts;
+}
+
+export function planFor({ profile, rules, progress, nameCheck = null, moduleFacts = {} }: PlanInput, today: IsoDay): Plan {
+  const facts = buildFacts(profile, nameCheck, moduleFacts);
   const relevant = rules.filter((r) => applies(r, facts));
   const isDone = (id: string) => id in progress;
 

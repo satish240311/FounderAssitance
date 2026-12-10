@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, relativeLabel } from './dates';
-import { planFor, urgency } from './engine';
+import { buildFacts, planFor, urgency } from './engine';
 import { sampleNameCheck, sampleProfile, samplePublishedRules } from './sample';
-import type { NameCheck, Profile, Progress } from './types';
+import type { ModuleFacts, NameCheck, Profile, Progress } from './types';
 
 const TODAY = '2026-12-10';
 const rules = samplePublishedRules(TODAY);
@@ -12,7 +12,7 @@ const progress: Record<string, Progress> = {
   'angel-intro-call': { doneOn: '2026-12-08' },
 };
 const plan = (p: Partial<Profile> = {}, prog = progress, nc: NameCheck | null = nameCheck) =>
-  planFor({ ...sampleProfile(TODAY), ...p }, rules, prog, nc, TODAY);
+  planFor({ profile: { ...sampleProfile(TODAY), ...p }, rules, progress: prog, nameCheck: nc }, TODAY);
 
 describe('planFor with the mockup founder', () => {
   const result = plan();
@@ -83,8 +83,24 @@ describe('planFor reacts to the profile', () => {
 
   it('reports rules whose review is overdue', () => {
     const stale = rules.map((r) => (r.id === 'legal-form' ? { ...r, review: { ...r.review, nextReviewOn: addDays(TODAY, -1) } } : r));
-    const r = planFor(sampleProfile(TODAY), stale, progress, nameCheck, TODAY);
+    const r = planFor({ profile: sampleProfile(TODAY), rules: stale, progress, nameCheck }, TODAY);
     expect(r.reviewedShare).toBeCloseTo(11 / 12);
+  });
+});
+
+describe('module facts', () => {
+  const gate = { ...rules.find((r) => r.id === 'legal-form')!, id: 'gate', when: [{ fact: 'idea.interviewsLogged', op: 'gte' as const, value: 10 }] };
+  const ids = (moduleFacts: ModuleFacts) =>
+    planFor({ profile: sampleProfile(TODAY), rules: [gate], progress: {}, moduleFacts }, TODAY).items.map((i) => i.id);
+
+  it('feed rules under the module name', () => {
+    expect(ids({ idea: { interviewsLogged: 10 } })).toEqual(['gate']);
+    expect(ids({ idea: { interviewsLogged: 6 } })).toEqual([]);
+    expect(ids({})).toEqual([]);
+  });
+
+  it('cannot shadow profile facts', () => {
+    expect(buildFacts(sampleProfile(TODAY), null, { company: { x: 1 } }).company).toBe('none');
   });
 });
 

@@ -1,0 +1,33 @@
+# Who reviews changes to which area. See docs/team-plan.md.
+# GitHub asks the listed people to review any pull request that touches their paths.
+# To turn this on: replace each <user-…> with real GitHub usernames (prefixed with @) and
+# remove the leading "# " from the lines below. Later lines win over earlier ones.
+
+# Default: everyone shares the rest (root config, docs, lockfile).
+# *                                    <user-a-tech> <user-b-tech> <user-c-tech>
+
+# A: founder journey
+# /apps/web/src/journey/               <user-a-tech> <user-a-product>
+# /apps/web/src/styles/                <user-a-tech> <user-a-product>
+# /apps/web/src/main.tsx               <user-a-tech>
+# /apps/web/src/lib/                   <user-a-tech>
+# /packages/core/src/engine.ts         <user-a-tech>
+# /packages/core/src/engine.test.ts    <user-a-tech>
+# /packages/core/src/profile.ts        <user-a-tech>
+# /functions/src/reminders.ts          <user-a-tech>
+# /scripts/seed/journey.ts             <user-a-tech>
+
+# B: trust and content
+# /apps/web/src/review/                <user-b-tech> <user-b-product>
+# /content/rules/                      <user-b-product> <user-b-tech>
+# /packages/core/src/rules.ts          <user-b-tech>
+# /functions/src/reviewRule.ts         <user-b-tech>
+# /firestore.rules                     <user-b-tech>
+# /tests/rules/                        <user-b-tech>
+# /scripts/seed/trust.ts               <user-b-tech>
+
+# C: modules
+# /apps/web/src/modules/               <user-c-tech> <user-c-product>
+# /packages/core/src/modules.ts        <user-c-tech>
+# /functions/src/nameCheck.ts          <user-c-tech>
+# /scripts/seed/modules.ts             <user-c-tech>

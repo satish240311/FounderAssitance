@@ -1,0 +1,111 @@
+[
+  {
+    "id": "invest-check",
+    "title": "Check INVEST before talking to angels",
+    "track": "Funding",
+    "stage": "fund",
+    "why": "The INVEST guideline, which refunds angels part of their investment, runs until 31 December 2026. A successor hasn't been announced yet. We'll update this item as soon as there is news.",
+    "source": "Rule: funding programs, re-checked monthly",
+    "when": [
+      {
+        "fact": "funding",
+        "op": "in",
+        "value": [
+          "none",
+          "savings"
+        ]
+      }
+    ],
+    "after": [],
+    "due": {
+      "kind": "date",
+      "date": "2026-12-31"
+    },
+    "domain": "angel_investor",
+    "reviewEveryDays": 30,
+    "sampleReview": {
+      "by": "expert-angel",
+      "daysAgo": 6
+    }
+  },
+  {
+    "id": "angel-intro-call",
+    "title": "Book a call with a {city} founder who raised from angels",
+    "track": "Funding",
+    "stage": "fund",
+    "why": "Someone who did it recently tells you what angels here ask, and can introduce you.",
+    "source": "Rule: warm-intro step before the BAND application",
+    "when": [
+      {
+        "fact": "funding",
+        "op": "neq",
+        "value": "angels"
+      }
+    ],
+    "after": [],
+    "due": {
+      "kind": "sinceStart",
+      "days": 40
+    },
+    "domain": "former_founder",
+    "reviewEveryDays": 180,
+    "sampleReview": {
+      "by": "expert-founder",
+      "daysAgo": 20
+    }
+  },
+  {
+    "id": "start-zuschuss",
+    "title": "Apply for Start?Zuschuss! when the next round opens",
+    "track": "Funding",
+    "stage": "fund",
+    "why": "A Bavarian grant for digital startups that covers part of your costs.",
+    "source": "Rule: funding programs, re-checked monthly",
+    "when": [
+      {
+        "fact": "state",
+        "op": "eq",
+        "value": "Bavaria"
+      }
+    ],
+    "after": [],
+    "due": {
+      "kind": "sinceFounded",
+      "days": 60
+    },
+    "domain": "angel_investor",
+    "reviewEveryDays": 30,
+    "sampleReview": {
+      "by": "expert-angel",
+      "daysAgo": 25
+    }
+  },
+  {
+    "id": "band-one-pager",
+    "title": "Submit the One Pager to BAND",
+    "track": "Funding",
+    "stage": "fund",
+    "why": "Once your angel readiness reaches 80%.",
+    "source": "Rule: angel application",
+    "when": [
+      {
+        "fact": "funding",
+        "op": "neq",
+        "value": "angels"
+      }
+    ],
+    "after": [
+      "angel-intro-call"
+    ],
+    "due": {
+      "kind": "sinceFounded",
+      "days": 90
+    },
+    "domain": "angel_investor",
+    "reviewEveryDays": 180,
+    "sampleReview": {
+      "by": "expert-angel",
+      "daysAgo": 15
+    }
+  }
+]

@@ -83,13 +83,21 @@ Avoid:
 
 ## Project map
 
+The code is split into three areas, each owned by one team (see `docs/team-plan.md` and `.github/CODEOWNERS`). Stay inside the area you're working on; for anything in another area, say so instead of editing it.
+
 ```
-apps/web          The app: founder screens (src/pages, src/components) and the review section (src/review).
-packages/core     Types, rules engine, sample data. Pure TypeScript; used by the app, functions, seed and tests.
-functions         Cloud Functions: reviewRule, checkName, dailyReminders.
-firestore.rules   Access rules. Change together with tests/rules.
-scripts/seed.ts   Resets the local emulators to demo data.
+apps/web/src/journey   A: onboarding, home, plan, roadmap, sign-in, header (+ journey.css)
+apps/web/src/review    B: the review section at /review (+ review.css)
+apps/web/src/modules   C: one folder per module, registered in modules/index.ts (routes, menu, tiles)
+apps/web/src/styles    Shared basics (base.css). apps/web/src/lib: Firebase setup and live-data hooks.
+packages/core          Pure TypeScript: engine.ts, types split into profile.ts (A), rules.ts (B), modules.ts (C).
+content/rules          Rule content as JSON, one file per track. Checked by npm test.
+functions/src          One file per area: reminders.ts (A), reviewRule.ts (B), nameCheck.ts (C).
+firestore.rules        Access rules with a block per area. Change together with tests/rules.
+scripts/seed/          Demo data per area; scripts/seed.ts runs them.
 ```
+
+Modules feed the plan through facts (`users/{uid}/facts/{module}`, read by rules as `module.name`), not by changing the engine.
 
 ## Commands
 

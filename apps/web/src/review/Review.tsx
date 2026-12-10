@@ -1,7 +1,7 @@
 import { today, type PublishedRule, type RuleDraft } from '@fast-start/core';
 import { signOut } from 'firebase/auth';
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router';
-import { useFounder } from '../data';
+import { useFounder } from '../journey/data';
 import { auth, useCollection } from '../lib';
 import { Ctx } from './context';
 import { cannotReview, type Me } from './data';

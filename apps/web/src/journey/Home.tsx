@@ -1,11 +1,13 @@
 import { usesEmulators } from '../lib';
 import { PROGRAMME_DAYS } from '@fast-start/core';
-import { ComingUp, DueList } from '../components/DueList';
-import { Header, RouteLine } from '../components/Header';
-import { Modules } from '../components/Modules';
-import { NameCheckBox, ProfileBox, TrustBox } from '../components/Panels';
-import { useFounder } from '../data';
-import { dueHeadline, summary } from '../labels';
+import { ComingUp, DueList } from './DueList';
+import { Header, RouteLine } from './Header';
+import { NameCheckBox } from '../modules/namecheck/NameCheckBox';
+import { ModuleTiles } from '../modules/Tiles';
+import { ProfileBox, TrustBox } from './Panels';
+import { useFounder } from './data';
+import './journey.css';
+import { dueHeadline, summary } from './labels';
 
 export function Home() {
   const { plan, profile } = useFounder();
@@ -43,7 +45,7 @@ export function Home() {
         </aside>
       </div>
 
-      <Modules plan={plan} />
+      <ModuleTiles plan={plan} />
     </>
   );
 }

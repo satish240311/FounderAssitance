@@ -184,6 +184,8 @@ export function RuleEdit({ id }: { id?: string }) {
                         <option value="eq">is</option>
                         <option value="neq">is not</option>
                         <option value="in">one of</option>
+                        <option value="gte">at least</option>
+                        <option value="lte">at most</option>
                       </select>
                       <input aria-label="Value" value={showValue(c.value)} placeholder={c.op === 'in' ? 'a, b' : 'value'}
                         onChange={(e) => put({ value: c.op === 'in' ? e.target.value.split(',').map((s) => parseValue(s.trim())) : parseValue(e.target.value) })} />

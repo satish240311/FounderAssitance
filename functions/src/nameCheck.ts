@@ -1,7 +1,20 @@
-import type { CheckResult } from '@fast-start/core';
+// Area C (modules).
+import type { CheckResult, NameCheck } from '@fast-start/core';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { db } from './init';
 
 // Name and brand check. Domains are checked live over RDAP; the registers are placeholders
 // until we pick providers. Each check fails soft: a broken source shows as "unknown", never as clear.
+
+/** Checks trade marks, the commercial register and domains for a founder's project name. */
+export const checkName = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const name = typeof req.data?.name === 'string' ? req.data.name.trim() : '';
+  if (name.length < 2 || name.length > 80) throw new HttpsError('invalid-argument', 'Name must be 2 to 80 characters.');
+  const result: NameCheck = { name, checkedAt: new Date().toISOString(), results: await runNameChecks(name) };
+  await db.doc(`users/${uid}/nameChecks/latest`).set(result);
+});
 
 export async function runNameChecks(name: string): Promise<CheckResult[]> {
   return Promise.all([dpma(name), euipo(name), commercialRegister(name), domains(name)]);

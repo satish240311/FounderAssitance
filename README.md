@@ -37,20 +37,25 @@ No real Firebase project is needed for local work: the project id `demo-fast-sta
 
 ## Layout
 
+The code is split into three areas so teams can work in parallel; see [docs/team-plan.md](docs/team-plan.md).
+
 ```
-packages/core     Types, the rules engine, sample data. No Firebase, no React.
-apps/web          The app. src/review/ is the review section, src/lib/ Firebase setup and live-data hooks.
-functions         reviewRule, checkName, dailyReminders.
-firestore.rules   Who may read and write what.
-scripts/seed.ts   Demo data for the emulators.
-tests/rules       Security rules tests.
+apps/web/src/journey   Founder journey: onboarding, home, plan, roadmap, sign-in.
+apps/web/src/review    Review section for editors and experts (/review).
+apps/web/src/modules   Module tools (Idea lab, Funding, Company, name check), registered in modules/index.ts.
+apps/web/src/styles    Shared styles. apps/web/src/lib: Firebase setup and live-data hooks.
+packages/core          Types, the rules engine, sample data. No Firebase, no React.
+content/rules          Rule content as JSON, one file per track.
+functions/src          reminders.ts, reviewRule.ts, nameCheck.ts.
+firestore.rules        Who may read and write what. Tested in tests/rules.
+scripts/seed           Demo data for the emulators, one file per area.
 ```
 
 ## How it works
 
 **The plan is computed, not stored.** `planFor()` in `packages/core/src/engine.ts` takes the founder's profile, the published rules, what they have marked done and the latest name check, and returns everything the home screen shows: due items, the route, counts, "coming up". The same function runs in the browser and in the daily reminder job, so they always agree.
 
-**A rule** says what to do, why, for whom (`when`: conditions on profile facts such as `company is none`), after what (`after`: other rules), when it's due (fixed date, N days after start, or N days after founding), and which field of expert must review it. Titles can use `{projectName}` and `{city}`.
+**A rule** says what to do, why, for whom (`when`: conditions on facts such as `company is none` or `idea.interviewsLogged at least 10`), after what (`after`: other rules), when it's due (fixed date, N days after start, or N days after founding), and which field of expert must review it. Titles can use `{projectName}` and `{city}`.
 
 **Review flow** (the trust promise):
 
@@ -67,6 +72,7 @@ tests/rules       Security rules tests.
 | `users/{uid}` `{ profile }` | the founder | the founder |
 | `users/{uid}/progress/{ruleId}` `{ doneOn }` | the founder | the founder |
 | `users/{uid}/nameChecks/latest` | `checkName` | the founder |
+| `users/{uid}/facts/{module}` (e.g. `{ interviewsLogged: 6 }`) | the founder, through a module | the founder; rules read it as `module.name` |
 | `publishedRules/{id}` | `reviewRule` | any signed-in user |
 | `rules/{id}` (working copies) | editors | staff |
 | `reviews/{auto}` (audit log) | `reviewRule` | staff |

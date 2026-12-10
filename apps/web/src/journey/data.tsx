@@ -1,8 +1,9 @@
-import { db, functions, useCollection, useDoc } from './lib';
+import { db, useCollection, useDoc } from '../lib';
 import {
   planFor,
   today,
   type IsoDay,
+  type ModuleFacts,
   type NameCheck,
   type Plan,
   type Profile,
@@ -11,7 +12,6 @@ import {
 } from '@fast-start/core';
 import type { User } from 'firebase/auth';
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 // Everything the founder screens read, loaded once and kept live.
@@ -34,12 +34,19 @@ export function FounderProvider({ user, isStaff, children }: { user: User; isSta
   const rules = useCollection<PublishedRule>('publishedRules');
   const progress = useCollection<Progress>(`users/${user.uid}/progress`);
   const nameCheck = useDoc<NameCheck>(`users/${user.uid}/nameChecks/latest`);
+  const moduleFacts = useCollection<ModuleFacts[string]>(`users/${user.uid}/facts`);
   const day = today();
   const profile = userDoc.data?.profile ?? null;
 
   const plan = useMemo(
-    () => (profile ? planFor(profile, Object.values(rules.data), progress.data, nameCheck.data, day) : null),
-    [profile, rules.data, progress.data, nameCheck.data, day],
+    () =>
+      profile
+        ? planFor(
+            { profile, rules: Object.values(rules.data), progress: progress.data, nameCheck: nameCheck.data, moduleFacts: moduleFacts.data },
+            day,
+          )
+        : null,
+    [profile, rules.data, progress.data, nameCheck.data, moduleFacts.data, day],
   );
 
   const value: FounderData = {
@@ -67,9 +74,4 @@ export function setDone(uid: string, ruleId: string, done: boolean, on: IsoDay) 
 
 export function saveProfile(uid: string, profile: Profile) {
   return setDoc(doc(db, `users/${uid}`), { profile, updatedAt: serverTimestamp() }, { merge: true });
-}
-
-/** Runs the name and brand check; the result arrives through users/{uid}/nameChecks/latest. */
-export function runNameCheck(name: string) {
-  return httpsCallable<{ name: string }, void>(functions, 'checkName')({ name });
 }

@@ -1,6 +1,7 @@
 rules_version = '2';
 
 // Who may read and write what. Tested in tests/rules (npm run test:rules).
+// Owned by area B. Each area has a marked block below; change your own block in a PR, with a test.
 //
 // Founders: their own users/{uid} tree, and read-only published rules.
 // Staff (staff/{uid} exists): rule drafts. Editors write drafts; nobody publishes from the client.
@@ -15,7 +16,7 @@ service cloud.firestore {
     function isStaff() { return signedIn() && exists(staffPath()); }
     function hasRole(role) { return isStaff() && role in get(staffPath()).data.roles; }
 
-    // ---------- Founders ----------
+    // ---------- A: founder journey ----------
 
     match /users/{uid} {
       allow read: if isMe(uid);
@@ -31,18 +32,26 @@ service cloud.firestore {
           && request.resource.data.doneOn is string;
       }
 
+      // ---------- C: modules ----------
+
       // Written by the checkName function only.
       match /nameChecks/{id} {
         allow read: if isMe(uid);
       }
+
+      // Facts a module reports about the founder, read by the rules engine as "<module>.<name>".
+      match /facts/{module} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && request.resource.data.size() <= 50;
+      }
     }
+
+    // ---------- B: trust and content ----------
 
     // Approved snapshots. Written by the reviewRule function only.
     match /publishedRules/{ruleId} {
       allow read: if signedIn();
     }
-
-    // ---------- Review app ----------
 
     match /staff/{uid} {
       allow read: if isMe(uid) || isStaff();

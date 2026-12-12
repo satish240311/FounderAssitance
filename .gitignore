@@ -6,3 +6,7 @@ functions/lib/
 .env.local
 .DS_Store
 .firebase/
+
+# Local downloads and Cloud Run settings (never commit)
+*.tar.gz
+.env.cloudrun

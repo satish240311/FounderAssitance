@@ -10,3 +10,4 @@ functions/lib
 *.tar.gz
 .env.local
 .DS_Store
+.env.cloudrun
